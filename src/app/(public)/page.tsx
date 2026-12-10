@@ -5,6 +5,7 @@ import {
   CompetitionResultsHeading,
   resolveCompetitionOperatorLabel,
 } from "@/components/competitions/competition-grid";
+import { SaveSearchButton } from "@/components/competitions/save-search-button";
 import { CompetitionSection } from "@/components/home/competition-section";
 import { Hero, type HeroStats } from "@/components/home/hero";
 import { QuickActions } from "@/components/home/quick-actions";
@@ -115,6 +116,9 @@ export default async function Page({
         <WebSiteJsonLd />
         <Suspense fallback={null}>
           <FilterBar />
+        </Suspense>
+        <Suspense fallback={null}>
+          <SaveSearchButton />
         </Suspense>
         <CompetitionResultsHeading
           params={params}
