@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { SignInModal } from "@/components/auth/sign-in-modal";
 import { useAuth } from "@/contexts/auth-context";
 import { protectedFetch } from "@/lib/protected-fetch";
+import { getCategoryGroupLabel, getCategoryLabel } from "@/lib/category-labels";
 import { cn } from "@/lib/cn";
 
 type SavedSearchResponse = {
@@ -56,6 +57,12 @@ const nonMeaningfulOnlyParams = new Set([
   "spend",
 ]);
 
+const mostUndersoldPresetParams = ["closing", "excludeInstant", "excludeFree"] as const;
+
+function isMostUndersoldSort(payload: Record<string, string | number | boolean>) {
+  return payload["sortBy"] === "percentSold" && payload["sortOrder"] === "asc";
+}
+
 function parseSavedSearchParams(searchParams: URLSearchParams) {
   const payload: Record<string, string | number | boolean> = {};
 
@@ -100,11 +107,53 @@ function parseSavedSearchParams(searchParams: URLSearchParams) {
     payload[key] = value === "true";
   }
 
+  if (isMostUndersoldSort(payload)) {
+    for (const key of mostUndersoldPresetParams) {
+      delete payload[key];
+    }
+  }
+
   return payload;
 }
 
 function hasMeaningfulFilters(payload: Record<string, string | number | boolean>) {
   return Object.keys(payload).some((key) => !nonMeaningfulOnlyParams.has(key));
+}
+
+const genericAlertDescription =
+  "Receive one daily email alert with new competitions matching this search.";
+
+function resolveCategoryOnlyLabel(payload: Record<string, string | number | boolean>) {
+  const filterKeys = Object.keys(payload).filter(
+    (key) => key !== "sortBy" && key !== "sortOrder",
+  );
+
+  if (filterKeys.length !== 1 || filterKeys[0] !== "category") {
+    return null;
+  }
+
+  const category = String(payload["category"]).trim();
+  const groupLabel = getCategoryGroupLabel(category);
+
+  if (groupLabel) {
+    return groupLabel;
+  }
+
+  if (category.includes(",") || category.toLowerCase() === "other") {
+    return null;
+  }
+
+  return getCategoryLabel(category);
+}
+
+function buildAlertDescription(payload: Record<string, string | number | boolean>) {
+  const categoryLabel = resolveCategoryOnlyLabel(payload);
+
+  if (!categoryLabel) {
+    return genericAlertDescription;
+  }
+
+  return `Receive one daily email alert with all new competitions added to the ${categoryLabel} category.`;
 }
 
 function normalizeFilterValue(value: string | number | boolean) {
@@ -183,6 +232,7 @@ export function SaveSearchButton() {
     [searchParams],
   );
   const canSave = useMemo(() => hasMeaningfulFilters(payload), [payload]);
+  const alertDescription = useMemo(() => buildAlertDescription(payload), [payload]);
   const isSectionPage = searchParams.has("section");
   const isSignedIn = status === "authenticated";
   const userId = user?.id ?? null;
@@ -274,12 +324,16 @@ export function SaveSearchButton() {
     setFeedback(null);
 
     try {
+      const requestBody = { ...payload };
+      delete requestBody["sortBy"];
+      delete requestBody["sortOrder"];
+
       const response = await protectedFetch("/api/saved-searches", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(requestBody),
       });
       const body = await readResponseBody(response);
 
@@ -345,10 +399,7 @@ export function SaveSearchButton() {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="hidden space-y-1 sm:block">
             <p className="text-sm font-medium text-rr-primary">Search alerts</p>
-            <p className="text-sm text-rr-secondary">
-              Save the filters you have set and get one daily email when something new
-              matches.
-            </p>
+            <p className="text-sm text-rr-secondary">{alertDescription}</p>
           </div>
 
           <Button

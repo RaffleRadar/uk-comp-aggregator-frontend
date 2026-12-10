@@ -423,10 +423,19 @@ export function FilterBar({
 
   const handleSortOptionClick = useCallback(
     (opt: SortOption) => {
+      const presetClosing = sortOpts.find(
+        (candidate) =>
+          candidate.sortBy === sortBy &&
+          candidate.sortOrder === sortOrder &&
+          typeof candidate.closing === "string",
+      )?.closing;
+      const keptClosing =
+        presetClosing && presetClosing === currentClosing ? null : currentClosing;
+
       updateParams({
         sortBy: opt.sortBy,
         sortOrder: opt.sortOrder,
-        closing: opt.closing === undefined ? currentClosing : opt.closing,
+        closing: opt.closing === undefined ? keptClosing : opt.closing,
         excludeInstant:
           opt.excludeInstant === undefined
             ? null
@@ -442,7 +451,7 @@ export function FilterBar({
       });
       setSortOpen(false);
     },
-    [currentClosing, updateParams],
+    [currentClosing, sortBy, sortOpts, sortOrder, updateParams],
   );
 
   const handleSpendOptionClick = useCallback(
