@@ -49,6 +49,8 @@ const inter = localFont({
   fallback: ["system-ui", "sans-serif"],
 });
 
+const consentInitScript = `try{const match=document.cookie.match(/(?:^|; )rr_consent=([^;]*)/);if(match){const record=JSON.parse(decodeURIComponent(match[1]));if(record&&record.version===1&&typeof record.accepted==="boolean"&&typeof record.timestamp==="string"){document.documentElement.classList.add("rr-consent-decided");}}}catch{}`;
+
 const themeInitScript = `try{const storedTheme=window.localStorage.getItem("theme");const theme=storedTheme==="light"||storedTheme==="dark"?storedTheme:"dark";document.documentElement.classList.toggle("dark",theme==="dark");}catch{document.documentElement.classList.add("dark");}`;
 
 export default function RootLayout({
@@ -60,6 +62,7 @@ export default function RootLayout({
     <html lang="en" className={`${inter.variable} font-sans dark`} suppressHydrationWarning>
       <body>
         <script id="theme-init" dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <script id="consent-init" dangerouslySetInnerHTML={{ __html: consentInitScript }} />
         {children}
       </body>
     </html>

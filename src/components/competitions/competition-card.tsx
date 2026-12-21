@@ -48,6 +48,7 @@ interface Props {
   variant?: "default" | "ended";
   interactiveWhenEnded?: boolean;
   spendMetric?: "odds" | "entries" | "prize";
+  priority?: boolean;
 }
 
 const ticketCountFormatter = new Intl.NumberFormat("en-GB");
@@ -59,6 +60,7 @@ export function CompetitionCard({
   variant = "default",
   interactiveWhenEnded = false,
   spendMetric,
+  priority = false,
 }: Props) {
   const { id, slug } = competition;
   const spend = competition.spend ?? null;
@@ -149,7 +151,8 @@ export function CompetitionCard({
       <div className="relative flex h-[150px] shrink-0 items-center justify-center bg-rr-elevated">
         {imageUrl ? (
           <CompetitionImage
-            loading="lazy"
+            loading={priority ? "eager" : "lazy"}
+            fetchPriority={priority ? "high" : undefined}
             decoding="async"
             src={imageUrl}
             alt={prize}

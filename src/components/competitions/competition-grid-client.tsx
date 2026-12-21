@@ -5,6 +5,8 @@ import { RadarLoader } from "@/components/ui/RadarLoader";
 import { useInfinitePagination } from "@/lib/use-infinite-pagination";
 import type { Competition } from "@/types/competition";
 
+const FIRST_ROW_SIZE = 4;
+
 type CompetitionGridClientProps = {
   competitions: Competition[];
   featuredIds: string[];
@@ -13,6 +15,7 @@ type CompetitionGridClientProps = {
   xlThreeCols?: boolean;
   interactiveWhenEnded?: boolean;
   spendMetric?: "odds" | "entries" | "prize";
+  prioritizeFirstRow?: boolean;
 };
 
 export function CompetitionGridClient({
@@ -23,6 +26,7 @@ export function CompetitionGridClient({
   xlThreeCols = false,
   interactiveWhenEnded = false,
   spendMetric,
+  prioritizeFirstRow = false,
 }: CompetitionGridClientProps) {
   const { visibleItems, hasMore, loadMoreRef } = useInfinitePagination({
     items: competitions,
@@ -37,7 +41,7 @@ export function CompetitionGridClient({
   const content = competitions.length > 0 ? (
     <>
       <div className={gridClassName}>
-        {visibleItems.map((competition) => (
+        {visibleItems.map((competition, index) => (
           <div key={competition.id} className="h-full">
             <CompetitionCard
               competition={competition}
@@ -45,6 +49,7 @@ export function CompetitionGridClient({
               variant={competition.isActive === false ? "ended" : "default"}
               interactiveWhenEnded={interactiveWhenEnded}
               spendMetric={spendMetric}
+              priority={prioritizeFirstRow && index < FIRST_ROW_SIZE}
             />
           </div>
         ))}

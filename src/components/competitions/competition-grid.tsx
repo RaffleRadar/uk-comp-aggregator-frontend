@@ -324,6 +324,7 @@ export async function CompetitionGrid({
       competitions={competitions}
       featuredIds={featuredIds}
       pageSize={20}
+      prioritizeFirstRow
       spendMetric={spendMetric}
     />
   );

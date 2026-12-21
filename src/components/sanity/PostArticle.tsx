@@ -1,5 +1,5 @@
 import { PortableText } from "@portabletext/react";
-import { SanityImage } from "@/components/ui/SanityImage";
+import { SanityHeroImage } from "@/components/ui/SanityHeroImage";
 import { urlFor } from "@/sanity/client";
 import { titleColorVar } from "@/lib/titleColor";
 import { formatCategory } from "@/lib/blog-category";
@@ -90,14 +90,7 @@ export function PostArticle({
                 className="relative overflow-hidden rounded-xl border border-rr-border bg-rr-surface"
                 style={{ aspectRatio: "16 / 9" }}
               >
-                <SanityImage
-                  src={imgSrc}
-                  alt={post.title}
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 1100px"
-                  className="object-cover"
-                  unoptimized
-                />
+                <SanityHeroImage src={imgSrc} alt={post.title} />
               </div>
             ) : null}
           </div>

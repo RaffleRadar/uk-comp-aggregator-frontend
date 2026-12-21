@@ -66,3 +66,7 @@ select:-webkit-autofill {
   caret-color: var(--text-primary) !important;
   transition: background-color 600000s 0s, color 600000s 0s;
 }
+
+.rr-consent-decided .rr-consent-ssr {
+  display: none;
+}

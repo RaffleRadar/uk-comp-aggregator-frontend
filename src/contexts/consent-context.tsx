@@ -46,12 +46,17 @@ function useIsClient() {
 function ConsentBanner({
   accept,
   reject,
+  serverCopy = false,
 }: {
   accept: () => void;
   reject: () => void;
+  serverCopy?: boolean;
 }) {
   return (
-    <div className="fixed inset-x-0 bottom-0 z-[90] px-4 pb-4 pt-2 sm:px-6 sm:pb-6">
+    <div
+      data-nosnippet
+      className={`fixed inset-x-0 bottom-0 z-[90] px-4 pb-4 pt-2 sm:px-6 sm:pb-6${serverCopy ? " rr-consent-ssr" : ""}`}
+    >
       <div className="mx-auto w-full max-w-4xl rounded-2xl border border-rr-border bg-rr-elevated shadow-2xl shadow-black/30">
         <div className="p-5 sm:p-6">
           <p className="text-sm font-medium uppercase tracking-[0.14em] text-rr-green">
@@ -134,7 +139,11 @@ export function ConsentProvider({ children }: { children: ReactNode }) {
   return (
     <ConsentContext.Provider value={value}>
       {children}
-      {isClient && isBannerOpen ? <ConsentBanner accept={accept} reject={reject} /> : null}
+      {!isClient ? (
+        <ConsentBanner accept={accept} reject={reject} serverCopy />
+      ) : isBannerOpen ? (
+        <ConsentBanner accept={accept} reject={reject} />
+      ) : null}
     </ConsentContext.Provider>
   );
 }

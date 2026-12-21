@@ -1,7 +1,7 @@
 import { PortableText } from "@portabletext/react";
 import { IconStar, IconStarFilled } from "@tabler/icons-react";
 import { urlFor } from "@/sanity/client";
-import { SanityImage } from "@/components/ui/SanityImage";
+import { SanityHeroImage } from "@/components/ui/SanityHeroImage";
 import { titleColorVar } from "@/lib/titleColor";
 import { RelatedReviews } from "./RelatedReviews";
 import { portableTextComponents } from "./portableTextComponents";
@@ -110,13 +110,7 @@ export function ReviewArticle({
                 className="relative overflow-hidden rounded-xl border border-rr-border bg-rr-surface"
                 style={{ aspectRatio: "16 / 9" }}
               >
-                <SanityImage
-                  src={imgSrc}
-                  alt={review.title}
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 1100px"
-                  className="object-cover"
-                />
+                <SanityHeroImage src={imgSrc} alt={review.title} />
               </div>
             ) : null}
           </div>
