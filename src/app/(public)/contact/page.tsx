@@ -15,11 +15,10 @@ export default function ContactPage() {
         eyebrow="Get in touch"
         title={
           <>
-            Let’s fix it, build it,{" "}
-            <span className="text-rr-green">or talk about it</span>
+            Let’s Talk <span className="text-rr-green">RaffleRadar</span>
           </>
         }
-        lead="Questions about the site, an operator listing, partnerships, press, or something that looks off? Send a message and we will get back to you by email."
+        lead="Have a question about RaffleRadar, want to get your competitions listed, suggest an improvement or discuss a partnership? We’d love to hear from you. Simply complete the form below and we’ll get back to you by email."
       />
 
       <section className="pb-12 pt-6 md:pb-16 md:pt-4">

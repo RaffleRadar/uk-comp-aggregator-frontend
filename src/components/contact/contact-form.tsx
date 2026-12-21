@@ -9,19 +9,31 @@ import { cn } from "@/lib/cn";
 
 const FORMSPREE_ENDPOINT = process.env.NEXT_PUBLIC_FORMSPREE_ENDPOINT ?? "";
 
+const LISTING_REASON = "Get My Competitions Listed";
+
 const reasonOptions = [
-  "General enquiry",
-  "Operator enquiry",
-  "Report a problem",
-  "Partnership",
-  "Press",
+  "General Enquiry",
+  LISTING_REASON,
+  "Existing Operator Enquiry",
+  "Report a Problem",
+  "Partnership & Business Enquiries",
+  "Press & Media Enquiries",
 ] as const;
+
+type YesNo = "" | "Yes" | "No";
 
 type FormValues = {
   name: string;
   email: string;
   reason: string;
   message: string;
+  websiteUrl: string;
+  platform: string;
+  facebook: string;
+  instagram: string;
+  shareOperatorPage: YesNo;
+  supportPromotion: YesNo;
+  acceptTerms: boolean;
   _gotcha: string;
 };
 
@@ -33,6 +45,13 @@ const initialValues: FormValues = {
   email: "",
   reason: "",
   message: "",
+  websiteUrl: "",
+  platform: "",
+  facebook: "",
+  instagram: "",
+  shareOperatorPage: "",
+  supportPromotion: "",
+  acceptTerms: false,
   _gotcha: "",
 };
 
@@ -48,12 +67,23 @@ const labelClass = "text-sm font-medium text-rr-primary";
 
 const errorTextClass = "text-sm text-red-600 dark:text-red-400";
 
+const optionRowClass =
+  "flex flex-col gap-3 rounded-xl bg-rr-elevated px-4 py-3 sm:flex-row sm:items-center sm:justify-between";
+
+const termsText =
+  "I understand that submitting an application does not guarantee approval or immediate integration and that any agreed promotional commitments are expected to be fulfilled.";
+
 function isValidEmail(value: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 }
 
+function isValidWebsite(value: string) {
+  return /^(https?:\/\/)?[^\s/]+\.[^\s]+$/i.test(value);
+}
+
 function validate(values: FormValues): FormErrors {
   const errors: FormErrors = {};
+  const isListing = values.reason === LISTING_REASON;
 
   if (!values.name.trim()) {
     errors.name = "Enter your name.";
@@ -66,10 +96,20 @@ function validate(values: FormValues): FormErrors {
   }
 
   if (!values.reason.trim()) {
-    errors.reason = "Choose a reason.";
+    errors.reason = "Choose an option.";
   }
 
-  if (!values.message.trim()) {
+  if (isListing) {
+    if (!values.websiteUrl.trim()) {
+      errors.websiteUrl = "Enter your competition website URL.";
+    } else if (!isValidWebsite(values.websiteUrl.trim())) {
+      errors.websiteUrl = "That website address doesn't look right.";
+    }
+
+    if (!values.acceptTerms) {
+      errors.acceptTerms = "Please confirm you understand the listing terms.";
+    }
+  } else if (!values.message.trim()) {
     errors.message = "Enter your message.";
   }
 
@@ -91,9 +131,91 @@ function ContactBadge() {
       </div>
       <div>
         <p className="text-sm font-medium text-rr-primary">Contact RaffleRadar</p>
-        <p className="text-sm text-rr-muted">We usually reply within a day.</p>
+        <p className="text-sm text-rr-muted">We aim to respond within 24 hours.</p>
       </div>
     </div>
+  );
+}
+
+type TextFieldProps = {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  error?: string;
+  type?: "text" | "email" | "url";
+  placeholder?: string;
+  autoComplete?: string;
+};
+
+function TextField({
+  id,
+  label,
+  value,
+  onChange,
+  error,
+  type = "text",
+  placeholder,
+  autoComplete,
+}: TextFieldProps) {
+  return (
+    <div className="space-y-1.5">
+      <label htmlFor={id} className={labelClass}>
+        {label}
+      </label>
+      <input
+        id={id}
+        type={type}
+        value={value}
+        placeholder={placeholder}
+        autoComplete={autoComplete}
+        onChange={(event) => onChange(event.target.value)}
+        className={cn(fieldBase, "h-11 px-4", error && fieldInvalid)}
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? `${id}-error` : undefined}
+      />
+      {error ? (
+        <p id={`${id}-error`} className={errorTextClass}>
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+type YesNoFieldProps = {
+  name: string;
+  question: string;
+  value: YesNo;
+  onChange: (value: YesNo) => void;
+};
+
+function YesNoField({ name, question, value, onChange }: YesNoFieldProps) {
+  return (
+    <fieldset className={optionRowClass}>
+      <legend className="sr-only">{question}</legend>
+      <span aria-hidden className="text-sm text-rr-primary">
+        {question}
+      </span>
+      <div className="flex shrink-0 items-center gap-6">
+        {(["Yes", "No"] as const).map((option) => (
+          <label
+            key={option}
+            className="flex cursor-pointer items-center gap-2 text-sm text-rr-primary"
+          >
+            <input
+              type="radio"
+              name={name}
+              value={option}
+              checked={value === option}
+              onChange={() => onChange(option)}
+              className="h-4 w-4 shrink-0 cursor-pointer appearance-none rounded-full border border-rr-muted bg-transparent outline-none transition checked:border-[5px] checked:border-rr-green focus-visible:ring-2 focus-visible:ring-rr-green/40"
+            />
+            {option}
+          </label>
+        ))}
+      </div>
+    </fieldset>
   );
 }
 
@@ -106,6 +228,8 @@ export function ContactForm() {
   const [isReasonOpen, setIsReasonOpen] = useState(false);
   const reasonRef = useRef<HTMLDivElement | null>(null);
   const successRef = useRef<HTMLDivElement | null>(null);
+
+  const isListing = values.reason === LISTING_REASON;
 
   useEffect(() => {
     function handlePointerDown(event: MouseEvent) {
@@ -171,6 +295,20 @@ export function ContactForm() {
     setSubmitError("");
   }
 
+  function handleReasonSelect(reason: string) {
+    setValues((current) => ({ ...current, reason }));
+    setErrors((current) => {
+      const next = { ...current };
+      delete next.reason;
+      delete next.message;
+      delete next.websiteUrl;
+      delete next.acceptTerms;
+      return next;
+    });
+    setSubmitError("");
+    setIsReasonOpen(false);
+  }
+
   async function handleSubmit(event: SubmitEvent) {
     event.preventDefault();
 
@@ -193,7 +331,25 @@ export function ContactForm() {
       formData.append("name", values.name.trim());
       formData.append("email", values.email.trim());
       formData.append("reason", values.reason);
-      formData.append("message", values.message.trim());
+
+      if (isListing) {
+        formData.append("competition_website_url", values.websiteUrl.trim());
+        formData.append("website_platform_provider", values.platform.trim() || "Not provided");
+        formData.append("facebook_page", values.facebook.trim() || "Not provided");
+        formData.append("instagram_page", values.instagram.trim() || "Not provided");
+        formData.append(
+          "share_operator_page_on_social_media",
+          values.shareOperatorPage || "Not answered",
+        );
+        formData.append(
+          "support_raffleradar_promotion",
+          values.supportPromotion || "Not answered",
+        );
+        formData.append("accepted_listing_terms", "Yes");
+      } else {
+        formData.append("message", values.message.trim());
+      }
+
       formData.append("_gotcha", values._gotcha);
       formData.append("_subject", `RaffleRadar contact: ${values.reason}`);
 
@@ -253,50 +409,28 @@ export function ContactForm() {
       <ContactBadge />
 
       <div className="grid gap-5 sm:grid-cols-2">
-        <div className="space-y-1.5">
-          <label htmlFor="contact-name" className={labelClass}>
-            Name
-          </label>
-          <input
-            id="contact-name"
-            type="text"
-            value={values.name}
-            onChange={(event) => handleChange("name", event.target.value)}
-            className={cn(fieldBase, "h-11 px-4", errors.name && fieldInvalid)}
-            aria-invalid={Boolean(errors.name)}
-            aria-describedby={errors.name ? "contact-name-error" : undefined}
-          />
-          {errors.name ? (
-            <p id="contact-name-error" className={errorTextClass}>
-              {errors.name}
-            </p>
-          ) : null}
-        </div>
-
-        <div className="space-y-1.5">
-          <label htmlFor="contact-email" className={labelClass}>
-            Email
-          </label>
-          <input
-            id="contact-email"
-            type="email"
-            value={values.email}
-            onChange={(event) => handleChange("email", event.target.value)}
-            className={cn(fieldBase, "h-11 px-4", errors.email && fieldInvalid)}
-            aria-invalid={Boolean(errors.email)}
-            aria-describedby={errors.email ? "contact-email-error" : undefined}
-          />
-          {errors.email ? (
-            <p id="contact-email-error" className={errorTextClass}>
-              {errors.email}
-            </p>
-          ) : null}
-        </div>
+        <TextField
+          id="contact-name"
+          label="Your Name"
+          value={values.name}
+          onChange={(value) => handleChange("name", value)}
+          error={errors.name}
+          autoComplete="name"
+        />
+        <TextField
+          id="contact-email"
+          label="Email Address"
+          type="email"
+          value={values.email}
+          onChange={(value) => handleChange("email", value)}
+          error={errors.email}
+          autoComplete="email"
+        />
       </div>
 
       <div ref={reasonRef} className="relative space-y-1.5">
         <label htmlFor="contact-reason-trigger" className={labelClass}>
-          Reason
+          How Can We Help?
         </label>
         <input name="reason" value={values.reason} readOnly className="sr-only" tabIndex={-1} />
         <button
@@ -313,7 +447,7 @@ export function ContactForm() {
           aria-describedby={errors.reason ? "contact-reason-error" : undefined}
         >
           <span className={values.reason ? "text-rr-primary" : "text-rr-muted"}>
-            {values.reason || "Select a reason"}
+            {values.reason || "Select an option"}
           </span>
           <svg
             width="16"
@@ -351,16 +485,26 @@ export function ContactForm() {
                           ? "bg-rr-green/15 text-rr-primary"
                           : "text-rr-secondary hover:bg-rr-surface hover:text-rr-primary",
                       )}
-                      onClick={() => {
-                        handleChange("reason", reason);
-                        setIsReasonOpen(false);
-                      }}
+                      onClick={() => handleReasonSelect(reason)}
                     >
                       <span>{reason}</span>
                       {isActive ? (
-                        <span className="text-xs font-medium uppercase tracking-[0.12em] text-rr-green">
-                          Selected
-                        </span>
+                        <svg
+                          width="18"
+                          height="18"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          className="shrink-0 text-rr-green"
+                          aria-label="Selected"
+                        >
+                          <path
+                            d="M5 12.5l4.5 4.5L19 7.5"
+                            stroke="currentColor"
+                            strokeWidth="2.25"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
                       ) : null}
                     </button>
                   </li>
@@ -374,40 +518,143 @@ export function ContactForm() {
             {errors.reason}
           </p>
         ) : null}
-        {values.reason === "Operator enquiry" ? (
+        {isListing ? (
           <p className="text-sm text-rr-secondary">
-            Interested in having your competition website featured on RaffleRadar? Please read our{" "}
+            Want to get your competitions featured on RaffleRadar? Please read our{" "}
             <Link href="/get-listed" className="font-medium text-rr-green underline underline-offset-2">
               Get Listed
             </Link>{" "}
-            page before getting in touch.
+            page to understand our listing requirements and application process before submitting
+            your enquiry.
           </p>
         ) : null}
       </div>
 
-      <div className="space-y-1.5">
-        <label htmlFor="contact-message" className={labelClass}>
-          Message
-        </label>
-        <textarea
-          id="contact-message"
-          value={values.message}
-          onChange={(event) => handleChange("message", event.target.value)}
-          rows={4}
-          className={cn(
-            fieldBase,
-            "min-h-[112px] resize-y px-4 py-3 leading-6",
-            errors.message && fieldInvalid,
-          )}
-          aria-invalid={Boolean(errors.message)}
-          aria-describedby={errors.message ? "contact-message-error" : undefined}
-        />
-        {errors.message ? (
-          <p id="contact-message-error" className={errorTextClass}>
-            {errors.message}
-          </p>
-        ) : null}
-      </div>
+      {isListing ? (
+        <div className="space-y-5">
+          <div className="grid gap-5 sm:grid-cols-2">
+            <TextField
+              id="contact-website-url"
+              label="Competition Website URL"
+              type="url"
+              value={values.websiteUrl}
+              onChange={(value) => handleChange("websiteUrl", value)}
+              error={errors.websiteUrl}
+              autoComplete="url"
+            />
+            <TextField
+              id="contact-platform"
+              label="Website Platform Provider"
+              value={values.platform}
+              onChange={(value) => handleChange("platform", value)}
+              placeholder="Zap, RaffleX, bespoke, etc."
+            />
+            <TextField
+              id="contact-facebook"
+              label="Facebook Page"
+              type="url"
+              value={values.facebook}
+              onChange={(value) => handleChange("facebook", value)}
+            />
+            <TextField
+              id="contact-instagram"
+              label="Instagram Page"
+              type="url"
+              value={values.instagram}
+              onChange={(value) => handleChange("instagram", value)}
+            />
+          </div>
+
+          <div className="space-y-3">
+            <YesNoField
+              name="share-operator-page"
+              question="Willing to share your RaffleRadar operator page on social media?"
+              value={values.shareOperatorPage}
+              onChange={(value) => handleChange("shareOperatorPage", value)}
+            />
+            <YesNoField
+              name="support-promotion"
+              question="Willing to support RaffleRadar through a website mention or other promotional activity?"
+              value={values.supportPromotion}
+              onChange={(value) => handleChange("supportPromotion", value)}
+            />
+
+            <div className="space-y-1.5">
+              <label
+                htmlFor="contact-accept-terms"
+                className={cn(
+                  "flex cursor-pointer items-start gap-3 rounded-xl border border-transparent bg-rr-elevated px-4 py-3",
+                  errors.acceptTerms && fieldInvalid,
+                )}
+              >
+                <span className="relative mt-1 flex h-4 w-4 shrink-0">
+                  <input
+                    id="contact-accept-terms"
+                    type="checkbox"
+                    checked={values.acceptTerms}
+                    onChange={(event) => handleChange("acceptTerms", event.target.checked)}
+                    className="peer h-4 w-4 cursor-pointer appearance-none rounded border border-rr-muted bg-transparent outline-none transition checked:border-rr-green checked:bg-rr-green focus-visible:ring-2 focus-visible:ring-rr-green/40"
+                    aria-invalid={Boolean(errors.acceptTerms)}
+                    aria-describedby={errors.acceptTerms ? "contact-accept-terms-error" : undefined}
+                  />
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    className="pointer-events-none absolute inset-0 hidden h-4 w-4 text-rr-on-accent peer-checked:block"
+                    aria-hidden
+                  >
+                    <path
+                      d="M5 12.5l4.5 4.5L19 7.5"
+                      stroke="currentColor"
+                      strokeWidth="3"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </span>
+                <span className="flex-1 text-sm leading-6 text-rr-primary">
+                  {termsText}
+                  <span className="mt-1 block text-xs text-rr-muted sm:hidden">
+                    <span className="text-rr-green">*</span> Required
+                  </span>
+                </span>
+                <span className="hidden shrink-0 text-xs text-rr-muted sm:block">
+                  <span className="text-rr-green">*</span> Required
+                </span>
+              </label>
+              {errors.acceptTerms ? (
+                <p id="contact-accept-terms-error" className={errorTextClass}>
+                  {errors.acceptTerms}
+                </p>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-1.5">
+          <label htmlFor="contact-message" className={labelClass}>
+            Message
+          </label>
+          <textarea
+            id="contact-message"
+            value={values.message}
+            onChange={(event) => handleChange("message", event.target.value)}
+            rows={4}
+            className={cn(
+              fieldBase,
+              "min-h-[112px] resize-y px-4 py-3 leading-6",
+              errors.message && fieldInvalid,
+            )}
+            aria-invalid={Boolean(errors.message)}
+            aria-describedby={errors.message ? "contact-message-error" : undefined}
+          />
+          {errors.message ? (
+            <p id="contact-message-error" className={errorTextClass}>
+              {errors.message}
+            </p>
+          ) : null}
+        </div>
+      )}
 
       <div
         aria-hidden
@@ -439,7 +686,7 @@ export function ContactForm() {
           We will reply to the email address you provide here.
         </p>
         <Button type="submit" disabled={isSubmitting} className="min-w-[168px]">
-          {isSubmitting ? "Sending..." : "Send enquiry"}
+          {isSubmitting ? "Sending..." : "Send Message"}
         </Button>
       </div>
     </form>
