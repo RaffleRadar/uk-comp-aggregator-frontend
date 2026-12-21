@@ -3,8 +3,9 @@
 import Image, { type ImageLoaderProps } from "next/image";
 
 const MAX_WIDTH = 1400;
+const HERO_QUALITY = 60;
 
-function sanityHeroLoader({ src, width, quality }: ImageLoaderProps): string {
+function sanityHeroLoader({ src, width }: ImageLoaderProps): string {
   const url = new URL(src);
   const targetWidth = Math.min(width, MAX_WIDTH);
   const sourceWidth = Number(url.searchParams.get("w"));
@@ -19,7 +20,7 @@ function sanityHeroLoader({ src, width, quality }: ImageLoaderProps): string {
     );
   }
 
-  url.searchParams.set("q", String(quality ?? 75));
+  url.searchParams.set("q", String(HERO_QUALITY));
 
   return url.toString();
 }
