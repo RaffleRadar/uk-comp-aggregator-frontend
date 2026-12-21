@@ -90,25 +90,27 @@ export default async function Page({
       false);
 
   if (hasFilters) {
-    const operatorLabel = await resolveCompetitionOperatorLabel(params);
-    const resultCount = await getCompetitionsTotal({
-      category: params.category,
-      closing: params.closing,
-      search: params.search,
-      sortBy: params.sortBy,
-      spend: params.spend ? Number(params.spend) : undefined,
-      sortOrder: params.sortOrder,
-      operator: params.operator,
-      minPrizeValue: params.minPrizeValue
-        ? Number(params.minPrizeValue)
-        : undefined,
-      freeOnly: params.freeOnly === "true",
-      seasonal: params.seasonal,
-      instantPrizes: instantOnly || undefined,
-      excludeInstant: !instantOnly && params.excludeInstant === "true",
-      excludeFree: params.excludeFree === "true",
-      excludeGames: !includesGamesCategory,
-    });
+    const [operatorLabel, resultCount] = await Promise.all([
+      resolveCompetitionOperatorLabel(params),
+      getCompetitionsTotal({
+        category: params.category,
+        closing: params.closing,
+        search: params.search,
+        sortBy: params.sortBy,
+        spend: params.spend ? Number(params.spend) : undefined,
+        sortOrder: params.sortOrder,
+        operator: params.operator,
+        minPrizeValue: params.minPrizeValue
+          ? Number(params.minPrizeValue)
+          : undefined,
+        freeOnly: params.freeOnly === "true",
+        seasonal: params.seasonal,
+        instantPrizes: instantOnly || undefined,
+        excludeInstant: !instantOnly && params.excludeInstant === "true",
+        excludeFree: params.excludeFree === "true",
+        excludeGames: !includesGamesCategory,
+      }),
+    ]);
 
     return (
       <main>

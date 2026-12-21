@@ -1,6 +1,6 @@
 import { IconArrowLeft, IconX } from "@tabler/icons-react";
 import Link from "next/link";
-import { CompetitionGridClient } from "@/components/competitions/competition-grid-client";
+import { CompetitionGridPaged } from "@/components/competitions/competition-grid-paged";
 import { getCompetitions } from "@/lib/api";
 import type { GetCompetitionsParams } from "@/lib/api";
 import { cn } from "@/lib/cn";
@@ -288,26 +288,44 @@ export function getFeaturedIds(competitions: Competition[]) {
     .map((competition) => competition.id);
 }
 
+const GRID_PAGE_SIZE = 24;
+const FEATURED_COUNT = 3;
+
+async function fetchCompetitionList(
+  params: GetCompetitionsParams,
+): Promise<Competition[]> {
+  try {
+    const response = await getCompetitions(params);
+    return Array.isArray(response) ? response : [];
+  } catch {
+    return [];
+  }
+}
+
 export async function CompetitionGrid({
   params,
 }: {
   params?: GetCompetitionsParams;
 } = {}) {
-  let competitions: Competition[] = [];
+  const pageParams: GetCompetitionsParams = {
+    ...params,
+    page: 1,
+    limit: GRID_PAGE_SIZE,
+  };
+  const featuredParams: GetCompetitionsParams = {
+    ...params,
+    page: 1,
+    limit: FEATURED_COUNT,
+    sortBy: "valueRatio",
+    sortOrder: "desc",
+  };
 
-  try {
-    const competitionsResponse = await getCompetitions({
-      limit: 500,
-      ...params,
-    });
-    competitions = Array.isArray(competitionsResponse)
-      ? competitionsResponse
-      : [];
-  } catch {
-    competitions = [];
-  }
+  const [competitions, featuredSource] = await Promise.all([
+    fetchCompetitionList(pageParams),
+    fetchCompetitionList(featuredParams),
+  ]);
 
-  const featuredIds = getFeaturedIds(competitions);
+  const featuredIds = getFeaturedIds(featuredSource);
   const spend = params?.spend;
   const sortBy = params?.sortBy;
   const spendMetric =
@@ -320,11 +338,12 @@ export async function CompetitionGrid({
       : undefined;
 
   return (
-    <CompetitionGridClient
-      competitions={competitions}
+    <CompetitionGridPaged
+      key={JSON.stringify(pageParams)}
+      initialCompetitions={competitions}
       featuredIds={featuredIds}
-      pageSize={20}
-      prioritizeFirstRow
+      params={pageParams}
+      pageSize={GRID_PAGE_SIZE}
       spendMetric={spendMetric}
     />
   );
