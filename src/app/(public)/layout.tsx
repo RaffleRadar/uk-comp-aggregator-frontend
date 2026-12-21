@@ -7,11 +7,11 @@ import { ScrollReset } from "@/components/ui/scroll-reset";
 export default function PublicLayout({ children }: { children: ReactNode }) {
   return (
     <AppShell>
-      <div className="flex min-h-screen flex-col">
+      <div className="flex flex-col">
         <Suspense fallback={null}>
           <ScrollReset />
         </Suspense>
-        <div className="flex-1">{children}</div>
+        <div className="min-h-screen flex-1">{children}</div>
         <Footer />
       </div>
     </AppShell>

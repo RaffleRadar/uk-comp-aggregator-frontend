@@ -50,6 +50,17 @@ const mobileItemActive = "border-rr-green bg-rr-green text-rr-on-accent";
 const mobileItemCta =
   "border-rr-green bg-transparent text-rr-green [@media(hover:hover)]:hover:bg-rr-green-bg";
 
+function MobileSearchRow({ hidden }: { hidden: boolean }) {
+  if (hidden) return null;
+  return (
+    <div className="h-12 w-full min-w-0 max-w-full px-4 pb-3 sm:hidden">
+      <Suspense fallback={<div className="h-9 w-full rounded-md bg-rr-elevated" />}>
+        <CompetitionSearch />
+      </Suspense>
+    </div>
+  );
+}
+
 export function Navbar() {
   const { user, status, logout } = useAuth();
   const { resolvedTheme, setTheme } = useTheme();
@@ -208,6 +219,7 @@ export function Navbar() {
               </Button>
             </div>
           </nav>
+          <MobileSearchRow hidden={isSearchPage} />
         </div>
       </div>
     );
@@ -350,13 +362,7 @@ export function Navbar() {
           </div>
         </nav>
 
-        {isSearchPage ? null : (
-          <div className="w-full min-w-0 max-w-full px-4 pb-3 sm:hidden">
-            <Suspense fallback={null}>
-              <CompetitionSearch />
-            </Suspense>
-          </div>
-        )}
+        <MobileSearchRow hidden={isSearchPage} />
       </div>
 
       {menuOpen ? (

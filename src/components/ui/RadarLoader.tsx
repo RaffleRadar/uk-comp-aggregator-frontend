@@ -71,6 +71,8 @@ export function RadarLoader({
         }
         .rr-radar-blip {
           fill: var(--rr-green, #22c55e);
+          transform-box: fill-box;
+          transform-origin: center;
           animation: rr-radar-pulse 1.4s ease-in-out infinite;
         }
         @keyframes rr-radar-rotate {
@@ -78,8 +80,8 @@ export function RadarLoader({
           to { transform: rotate(360deg); }
         }
         @keyframes rr-radar-pulse {
-          0%, 100% { opacity: 0.25; r: 3; }
-          45% { opacity: 1; r: 4.5; }
+          0%, 100% { opacity: 0.25; transform: scale(0.86); }
+          45% { opacity: 1; transform: scale(1.29); }
         }
         @media (prefers-reduced-motion: reduce) {
           .rr-radar-sweep { animation-duration: 3s; }
