@@ -45,7 +45,6 @@ import { getEndedLabel, getEndsTimeLabel } from "@/lib/competition-display";
 import { getUrgencyMessage } from "@/lib/urgency-message";
 import { parseSpend } from "@/lib/spend-mode";
 import { buildOpenGraph, buildTwitter } from "@/lib/og";
-import { sanityClient } from "@/sanity/client";
 import { ShareBar } from "@/components/ui/ShareBar";
 import { CANONICAL_ORIGIN } from "@/lib/site";
 import { getPrizeComparisonForCompetition } from "@/lib/prizes";
@@ -54,9 +53,9 @@ import {
   PrizeComparisonCard,
 } from "@/components/prizes/prize-comparison-card";
 import {
-  OPERATOR_PROFILE_BY_ID,
-  OPERATOR_PROFILE_BY_NAME,
-} from "@/sanity/queries";
+  getOperatorProfileById,
+  getOperatorProfileByName,
+} from "@/sanity/operator-profiles";
 import type { OperatorProfile } from "@/types/operator-profile";
 
 export const revalidate = 60;
@@ -464,10 +463,7 @@ export default async function Page({
   let operatorProfile: OperatorProfile | null = null;
   if (operator?.id) {
     try {
-      operatorProfile = await sanityClient.fetch<OperatorProfile | null>(
-        OPERATOR_PROFILE_BY_ID,
-        { operatorId: operator.id },
-      );
+      operatorProfile = await getOperatorProfileById(operator.id);
     } catch {
       operatorProfile = null;
     }
@@ -478,10 +474,7 @@ export default async function Page({
         operator.name,
         operatorSlug ?? "",
       );
-      operatorProfile = await sanityClient.fetch<OperatorProfile | null>(
-        OPERATOR_PROFILE_BY_NAME,
-        { operatorNames: nameVariants },
-      );
+      operatorProfile = await getOperatorProfileByName(nameVariants);
     } catch {
       operatorProfile = null;
     }

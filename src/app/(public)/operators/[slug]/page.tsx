@@ -19,8 +19,10 @@ import {
 import { getOperatorFairness } from "@/lib/operator-display";
 import { sanityClient, urlFor } from "@/sanity/client";
 import {
-  OPERATOR_PROFILE_BY_ID,
-  OPERATOR_PROFILE_BY_NAME,
+  getOperatorProfileById,
+  getOperatorProfileByName,
+} from "@/sanity/operator-profiles";
+import {
   OPERATOR_REVIEW_BY_ID,
   OPERATOR_REVIEW_BY_NAME,
 } from "@/sanity/queries";
@@ -153,10 +155,7 @@ export async function generateMetadata({
 
   let profile: OperatorProfile | null = null;
   try {
-    profile = await sanityClient.fetch<OperatorProfile | null>(
-      OPERATOR_PROFILE_BY_ID,
-      { operatorId: operator.id },
-    );
+    profile = await getOperatorProfileById(operator.id);
   } catch {
     profile = null;
   }
@@ -241,15 +240,10 @@ export default async function OperatorPage({
 
   let profile: OperatorProfile | null = null;
   try {
-    const profileFromOperatorId = await sanityClient.fetch<
-      OperatorProfile | null
-    >(OPERATOR_PROFILE_BY_ID, { operatorId: operator.id });
+    const profileFromOperatorId = await getOperatorProfileById(operator.id);
     profile = profileFromOperatorId
       ? profileFromOperatorId
-      : await sanityClient.fetch<OperatorProfile | null>(
-          OPERATOR_PROFILE_BY_NAME,
-          { operatorNames: operatorNameVariants },
-        );
+      : await getOperatorProfileByName(operatorNameVariants);
   } catch {
     profile = null;
   }

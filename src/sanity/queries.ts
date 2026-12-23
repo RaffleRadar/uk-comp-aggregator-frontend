@@ -176,8 +176,7 @@ export const SITE_SETTINGS = `*[_type == "siteSettings"][0]{
   footerCopyright,
   footerDisclaimer,
   footerTagline,
-  ogImage,
-  maintenanceMessage
+  ogImage
 }`;
 
 export const SITE_CONTENT = `*[_type == "siteContent"][0]{

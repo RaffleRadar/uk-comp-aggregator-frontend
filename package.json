@@ -14,6 +14,7 @@
     "@sanity/image-url": "^2.1.1",
     "@sanity/vision": "^6.2.0",
     "@tabler/icons-react": "^3.44.0",
+    "@vercel/functions": "3.4.6",
     "clsx": "^2.1.1",
     "date-fns": "^4.1.0",
     "next": "16.4.5",
