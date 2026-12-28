@@ -15,8 +15,8 @@ const SAVE_ERROR = "Failed to save the affiliate link.";
 
 const HINTS: Record<AffiliateType, string> = {
   "": "",
-  parameter: "Added to the end of the link, for example ref=OURCODE",
-  network: "Full network link with {url} where the competition address goes",
+  parameter: "added to the end of the link, e.g. ref=OURCODE",
+  network: "network link with {url} in place of the competition address",
 };
 
 function toType(value: string | null): AffiliateType {
@@ -100,19 +100,28 @@ export function OperatorAffiliateSetting({
   };
 
   const message =
-    error ||
-    (isSaved
-      ? "Saved. Live pages pick it up within a few minutes."
-      : HINTS[type]);
+    error || (isSaved ? "Saved. Live within a few minutes." : HINTS[type]);
 
   return (
     <div className="min-w-0 flex-1 basis-64">
-      <label
-        htmlFor={`affiliate-type-${operatorId}`}
-        className="mb-1 block text-xs text-rr-secondary"
-      >
-        Affiliate link
-      </label>
+      <div className="mb-1 flex flex-wrap items-baseline gap-x-2 text-xs sm:flex-nowrap">
+        <label
+          htmlFor={`affiliate-type-${operatorId}`}
+          className="shrink-0 text-rr-secondary"
+        >
+          Affiliate link
+        </label>
+        <span
+          title={message}
+          className={cn(
+            "min-w-0 sm:truncate",
+            error ? "text-rr-danger" : "text-rr-muted",
+          )}
+          aria-live="polite"
+        >
+          {message}
+        </span>
+      </div>
       <div className="flex flex-wrap items-center gap-2">
         <select
           id={`affiliate-type-${operatorId}`}
@@ -168,16 +177,6 @@ export function OperatorAffiliateSetting({
           </button>
         ) : null}
       </div>
-      <p
-        className={cn(
-          "text-xs",
-          error ? "text-rr-danger" : "text-rr-muted",
-          message && "mt-1",
-        )}
-        aria-live="polite"
-      >
-        {message}
-      </p>
     </div>
   );
 }
