@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/cn";
 
 type AffiliateType = "" | "parameter" | "network";
 
@@ -100,76 +100,80 @@ export function OperatorAffiliateSetting({
   };
 
   return (
-    <div className="mt-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <label
-          htmlFor={`affiliate-type-${operatorId}`}
-          className="text-xs text-rr-secondary"
-        >
-          Affiliate link
-        </label>
-        <select
-          id={`affiliate-type-${operatorId}`}
-          value={type}
+    <div className="mt-2 flex flex-wrap items-center gap-2">
+      <label
+        htmlFor={`affiliate-type-${operatorId}`}
+        className="w-28 shrink-0 text-xs text-rr-secondary"
+      >
+        Affiliate link
+      </label>
+      <select
+        id={`affiliate-type-${operatorId}`}
+        value={type}
+        disabled={isSaving}
+        onChange={(event) => {
+          setType(toType(event.target.value));
+          setIsSaved(false);
+          setError("");
+        }}
+        className="w-44 rounded-lg border border-rr-border bg-rr-elevated px-2 py-1 text-xs text-rr-primary disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        <option value="">None</option>
+        <option value="parameter">Referral parameter</option>
+        <option value="network">Affiliate network link</option>
+      </select>
+      {type !== "" ? (
+        <input
+          type="text"
+          value={value}
           disabled={isSaving}
+          aria-label={
+            type === "parameter"
+              ? "Referral parameter"
+              : "Affiliate network link"
+          }
+          placeholder={
+            type === "parameter"
+              ? "ref=OURCODE"
+              : "https://network.example/click?id=123&url={url}"
+          }
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && canSave) {
+              void save();
+            }
+          }}
           onChange={(event) => {
-            setType(toType(event.target.value));
+            setValue(event.target.value);
             setIsSaved(false);
             setError("");
           }}
-          className="rounded-lg border border-rr-border bg-rr-elevated px-2 py-1 text-xs text-rr-primary disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          <option value="">None</option>
-          <option value="parameter">Referral parameter</option>
-          <option value="network">Affiliate network link</option>
-        </select>
-        {type !== "" ? (
-          <input
-            type="text"
-            value={value}
-            disabled={isSaving}
-            aria-label={
-              type === "parameter"
-                ? "Referral parameter"
-                : "Affiliate network link"
-            }
-            placeholder={
-              type === "parameter"
-                ? "ref=OURCODE"
-                : "https://network.example/click?id=123&url={url}"
-            }
-            onKeyDown={(event) => {
-              if (event.key === "Enter" && canSave) {
-                void save();
-              }
-            }}
-            onChange={(event) => {
-              setValue(event.target.value);
-              setIsSaved(false);
-              setError("");
-            }}
-            className="min-w-0 flex-1 basis-56 rounded-lg border border-rr-border bg-rr-elevated px-2 py-1 text-xs text-rr-primary placeholder:text-rr-muted disabled:cursor-not-allowed disabled:opacity-60"
-          />
-        ) : null}
-        <Button
+          className="min-w-0 flex-1 basis-64 rounded-lg border border-rr-border bg-rr-elevated px-2 py-1 text-xs text-rr-primary placeholder:text-rr-muted disabled:cursor-not-allowed disabled:opacity-60"
+        />
+      ) : null}
+      {isChanged || isSaving ? (
+        <button
           type="button"
-          variant="secondary"
-          size="sm"
           disabled={!canSave}
           onClick={() => void save()}
+          className="rounded-lg border border-transparent bg-rr-green px-3 py-1 text-xs font-medium text-rr-on-accent transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {isSaving ? "Saving" : "Save"}
-        </Button>
-      </div>
-      <p className="mt-1 text-xs text-rr-muted" aria-live="polite">
-        {error ? (
-          <span className="text-rr-danger">{error}</span>
-        ) : isSaved ? (
-          "Saved. Live pages pick it up within a few minutes."
-        ) : (
-          HINTS[type]
+        </button>
+      ) : null}
+      <span
+        className={cn(
+          "text-xs",
+          error ? "text-rr-danger" : "text-rr-muted",
+          type !== "" && "basis-full sm:pl-[7.5rem]",
         )}
-      </p>
+        aria-live="polite"
+      >
+        {error
+          ? error
+          : isSaved
+            ? "Saved. Live pages pick it up within a few minutes."
+            : HINTS[type]}
+      </span>
     </div>
   );
 }

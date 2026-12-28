@@ -431,7 +431,7 @@ export function OperatorModeration() {
                 <div className="mt-3 flex flex-wrap items-center gap-2">
                   <label
                     htmlFor={`default-category-${item.id}`}
-                    className="text-xs text-rr-secondary"
+                    className="w-28 shrink-0 text-xs text-rr-secondary"
                   >
                     Default category
                   </label>
@@ -442,7 +442,7 @@ export function OperatorModeration() {
                     onChange={(event) =>
                       void updateDefaultCategory(item.id, event.target.value)
                     }
-                    className="rounded-lg border border-rr-border bg-rr-elevated px-2 py-1 text-xs text-rr-primary disabled:cursor-not-allowed disabled:opacity-60"
+                    className="w-44 rounded-lg border border-rr-border bg-rr-elevated px-2 py-1 text-xs text-rr-primary disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     <option value="">None</option>
                     {categories.map((category) => (
