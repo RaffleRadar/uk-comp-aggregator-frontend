@@ -14,8 +14,8 @@ type Props = {
 const SAVE_ERROR = "Failed to save the affiliate link.";
 
 const HINTS: Record<AffiliateType, string> = {
-  "": "Links to this operator go out unchanged",
-  parameter: "Added to every link to this operator, for example ref=OURCODE",
+  "": "",
+  parameter: "Added to the end of the link, for example ref=OURCODE",
   network: "Full network link with {url} where the competition address goes",
 };
 
@@ -99,81 +99,85 @@ export function OperatorAffiliateSetting({
     }
   };
 
+  const message =
+    error ||
+    (isSaved
+      ? "Saved. Live pages pick it up within a few minutes."
+      : HINTS[type]);
+
   return (
-    <div className="mt-2 flex flex-wrap items-center gap-2">
+    <div className="min-w-0 flex-1 basis-64">
       <label
         htmlFor={`affiliate-type-${operatorId}`}
-        className="w-28 shrink-0 text-xs text-rr-secondary"
+        className="mb-1 block text-xs text-rr-secondary"
       >
         Affiliate link
       </label>
-      <select
-        id={`affiliate-type-${operatorId}`}
-        value={type}
-        disabled={isSaving}
-        onChange={(event) => {
-          setType(toType(event.target.value));
-          setIsSaved(false);
-          setError("");
-        }}
-        className="w-44 rounded-lg border border-rr-border bg-rr-elevated px-2 py-1 text-xs text-rr-primary disabled:cursor-not-allowed disabled:opacity-60"
-      >
-        <option value="">None</option>
-        <option value="parameter">Referral parameter</option>
-        <option value="network">Affiliate network link</option>
-      </select>
-      {type !== "" ? (
-        <input
-          type="text"
-          value={value}
+      <div className="flex flex-wrap items-center gap-2">
+        <select
+          id={`affiliate-type-${operatorId}`}
+          value={type}
           disabled={isSaving}
-          aria-label={
-            type === "parameter"
-              ? "Referral parameter"
-              : "Affiliate network link"
-          }
-          placeholder={
-            type === "parameter"
-              ? "ref=OURCODE"
-              : "https://network.example/click?id=123&url={url}"
-          }
-          onKeyDown={(event) => {
-            if (event.key === "Enter" && canSave) {
-              void save();
-            }
-          }}
           onChange={(event) => {
-            setValue(event.target.value);
+            setType(toType(event.target.value));
             setIsSaved(false);
             setError("");
           }}
-          className="min-w-0 flex-1 basis-64 rounded-lg border border-rr-border bg-rr-elevated px-2 py-1 text-xs text-rr-primary placeholder:text-rr-muted disabled:cursor-not-allowed disabled:opacity-60"
-        />
-      ) : null}
-      {isChanged || isSaving ? (
-        <button
-          type="button"
-          disabled={!canSave}
-          onClick={() => void save()}
-          className="rounded-lg border border-transparent bg-rr-green px-3 py-1 text-xs font-medium text-rr-on-accent transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+          className="h-8 w-full rounded-lg border border-rr-border bg-rr-elevated px-2 text-xs sm:w-44 text-rr-primary disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {isSaving ? "Saving" : "Save"}
-        </button>
-      ) : null}
-      <span
+          <option value="">None</option>
+          <option value="parameter">Referral parameter</option>
+          <option value="network">Affiliate network link</option>
+        </select>
+        {type !== "" ? (
+          <input
+            type="text"
+            value={value}
+            disabled={isSaving}
+            aria-label={
+              type === "parameter"
+                ? "Referral parameter"
+                : "Affiliate network link"
+            }
+            placeholder={
+              type === "parameter"
+                ? "ref=OURCODE"
+                : "https://network.example/click?id=123&url={url}"
+            }
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && canSave) {
+                void save();
+              }
+            }}
+            onChange={(event) => {
+              setValue(event.target.value);
+              setIsSaved(false);
+              setError("");
+            }}
+            className="min-w-0 flex-1 basis-48 h-8 rounded-lg border border-rr-border bg-rr-elevated px-2 text-xs text-rr-primary placeholder:text-rr-muted disabled:cursor-not-allowed disabled:opacity-60"
+          />
+        ) : null}
+        {isChanged || isSaving ? (
+          <button
+            type="button"
+            disabled={!canSave}
+            onClick={() => void save()}
+            className="rounded-lg border border-transparent h-8 bg-rr-green px-3 text-xs font-medium text-rr-on-accent transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {isSaving ? "Saving" : "Save"}
+          </button>
+        ) : null}
+      </div>
+      <p
         className={cn(
           "text-xs",
           error ? "text-rr-danger" : "text-rr-muted",
-          type !== "" && "basis-full sm:pl-[7.5rem]",
+          message && "mt-1",
         )}
         aria-live="polite"
       >
-        {error
-          ? error
-          : isSaved
-            ? "Saved. Live pages pick it up within a few minutes."
-            : HINTS[type]}
-      </span>
+        {message}
+      </p>
     </div>
   );
 }

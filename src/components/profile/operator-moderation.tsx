@@ -402,104 +402,116 @@ export function OperatorModeration() {
       ) : items.length === 0 ? (
         <p className="mt-6 text-sm text-rr-secondary">No operators yet.</p>
       ) : (
-        <ul className="mt-6 space-y-4">
-          {items.map((item) => {
-            const isToggling = Boolean(togglingIds[item.id]);
-            const isSavingCategory = Boolean(savingCategoryIds[item.id]);
-            const rowError = rowErrors[item.id];
-            return (
-              <li
-                key={item.id}
-                className={cn(
-                  "rounded-2xl border border-rr-border bg-rr-bg p-4 md:p-5",
-                  item.isHidden && "opacity-60",
-                )}
-              >
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-sm font-medium text-rr-primary">
-                    {item.name}
-                  </span>
-                  {item.isHidden ? (
-                    <span className="inline-flex items-center rounded-full bg-rr-elevated px-2 py-0.5 text-[11px] uppercase tracking-[0.14em] text-rr-muted">
-                      Hidden
-                    </span>
+        <>
+          <p className="text-xs text-rr-muted">
+            Default category is used only when the prize title gives no
+            category. Affiliate link applies to the Enter button and the
+            operator site link.
+          </p>
+          <ul className="mt-3 space-y-3">
+            {items.map((item) => {
+              const isToggling = Boolean(togglingIds[item.id]);
+              const isSavingCategory = Boolean(savingCategoryIds[item.id]);
+              const rowError = rowErrors[item.id];
+              return (
+                <li
+                  key={item.id}
+                  className={cn(
+                    "rounded-xl border border-rr-border bg-rr-bg p-4",
+                    item.isHidden && "opacity-60",
+                  )}
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-sm font-medium text-rr-primary">
+                          {item.name}
+                        </span>
+                        {item.isHidden ? (
+                          <span className="inline-flex items-center rounded-full bg-rr-elevated px-2 py-0.5 text-[11px] uppercase tracking-[0.14em] text-rr-muted">
+                            Hidden
+                          </span>
+                        ) : null}
+                      </div>
+                      <p className="mt-1 flex flex-wrap gap-x-2 text-xs text-rr-muted">
+                        <span>{item.competitionCount} active competitions</span>
+                        <a
+                          href={item.baseUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="break-all text-rr-secondary hover:text-rr-primary hover:underline"
+                        >
+                          {item.baseUrl.replace(/^https?:\/\/(www\.)?/, "")}
+                        </a>
+                      </p>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-2">
+                      <ScrollTopLink
+                        href={`/operator-dashboard?operatorId=${encodeURIComponent(item.id)}`}
+                        aria-label={`Open the dashboard for ${item.name}`}
+                        className="inline-flex items-center justify-center gap-1.5 rounded-md border border-rr-border bg-transparent px-2.5 py-1.5 text-xs font-medium text-rr-secondary no-underline transition hover:bg-rr-elevated hover:text-rr-primary"
+                      >
+                        <IconChartBar size={14} className="shrink-0" />
+                        Dashboard
+                      </ScrollTopLink>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="sm"
+                        disabled={isToggling}
+                        onClick={() =>
+                          void toggleOperator(item.id, !item.isHidden)
+                        }
+                        className="min-w-[56px] justify-center disabled:cursor-not-allowed disabled:opacity-60"
+                      >
+                        {item.isHidden ? "Show" : "Hide"}
+                      </Button>
+                    </div>
+                  </div>
+                  {rowError ? (
+                    <p role="alert" className="mt-2 text-xs text-rr-danger">
+                      {rowError}
+                    </p>
                   ) : null}
-                </div>
-                <p className="mt-1 text-xs text-rr-muted">
-                  {item.competitionCount} active competitions
-                </p>
-                <div className="mt-3 flex flex-wrap items-center gap-2">
-                  <label
-                    htmlFor={`default-category-${item.id}`}
-                    className="w-28 shrink-0 text-xs text-rr-secondary"
-                  >
-                    Default category
-                  </label>
-                  <select
-                    id={`default-category-${item.id}`}
-                    value={item.defaultCategory ?? ""}
-                    disabled={isSavingCategory || categories.length === 0}
-                    onChange={(event) =>
-                      void updateDefaultCategory(item.id, event.target.value)
-                    }
-                    className="w-44 rounded-lg border border-rr-border bg-rr-elevated px-2 py-1 text-xs text-rr-primary disabled:cursor-not-allowed disabled:opacity-60"
-                  >
-                    <option value="">None</option>
-                    {categories.map((category) => (
-                      <option key={category} value={category}>
-                        {category}
-                      </option>
-                    ))}
-                  </select>
-                  <span className="text-xs text-rr-muted">
-                    Used only when the prize title gives no category
-                  </span>
-                </div>
-                <OperatorAffiliateSetting
-                  operatorId={item.id}
-                  initialType={item.affiliateType ?? null}
-                  initialValue={item.affiliateValue ?? null}
-                />
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                  <div className="min-w-0 text-xs text-rr-secondary">
-                    <a
-                      href={item.baseUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="break-words text-rr-secondary hover:text-rr-primary hover:underline"
-                    >
-                      {item.baseUrl}
-                    </a>
+                  <div className="mt-3 flex flex-wrap items-start gap-x-6 gap-y-3 border-t border-rr-border pt-3">
+                    <div className="w-full sm:w-44">
+                      <label
+                        htmlFor={`default-category-${item.id}`}
+                        className="mb-1 block text-xs text-rr-secondary"
+                      >
+                        Default category
+                      </label>
+                      <select
+                        id={`default-category-${item.id}`}
+                        value={item.defaultCategory ?? ""}
+                        disabled={isSavingCategory || categories.length === 0}
+                        onChange={(event) =>
+                          void updateDefaultCategory(
+                            item.id,
+                            event.target.value,
+                          )
+                        }
+                        className="h-8 w-full rounded-lg border border-rr-border bg-rr-elevated px-2 text-xs text-rr-primary disabled:cursor-not-allowed disabled:opacity-60"
+                      >
+                        <option value="">None</option>
+                        {categories.map((category) => (
+                          <option key={category} value={category}>
+                            {category}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <OperatorAffiliateSetting
+                      operatorId={item.id}
+                      initialType={item.affiliateType ?? null}
+                      initialValue={item.affiliateValue ?? null}
+                    />
                   </div>
-                  <div className="flex items-center gap-3">
-                    {rowError ? (
-                      <span className="text-xs text-rr-danger">{rowError}</span>
-                    ) : null}
-                    <ScrollTopLink
-                      href={`/operator-dashboard?operatorId=${encodeURIComponent(item.id)}`}
-                      aria-label={`Open the dashboard for ${item.name}`}
-                      className="inline-flex items-center justify-center gap-2 rounded-md border border-rr-border bg-transparent px-3 py-2 text-sm font-medium text-rr-secondary no-underline transition hover:bg-rr-elevated hover:text-rr-primary"
-                    >
-                      <IconChartBar size={16} className="shrink-0" />
-                      Dashboard
-                    </ScrollTopLink>
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      disabled={isToggling}
-                      onClick={() =>
-                        void toggleOperator(item.id, !item.isHidden)
-                      }
-                      className="min-w-[72px] justify-center disabled:cursor-not-allowed disabled:opacity-60"
-                    >
-                      {item.isHidden ? "Show" : "Hide"}
-                    </Button>
-                  </div>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+                </li>
+              );
+            })}
+          </ul>
+        </>
       )}
     </div>
   );
