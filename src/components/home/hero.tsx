@@ -67,7 +67,7 @@ export function Hero({ stats, copy }: { stats: HeroStats; copy?: HeroCopy }) {
 
   return (
     <section className="bg-gradient-to-b from-rr-surface to-rr-bg">
-      <div className="container py-4 lg:py-14 text-center">
+      <div className="container py-4 lg:pt-14 lg:pb-6 text-center">
         <p className="hidden text-sm font-medium text-rr-green lg:block">
           {eyebrow ?? "UK competitions and prize draws, ranked by real value"}
         </p>
@@ -128,17 +128,15 @@ export function Hero({ stats, copy }: { stats: HeroStats; copy?: HeroCopy }) {
           </div>
         </div>
 
-        <div className="hidden mt-7 flex-wrap items-center justify-center gap-6 lg:flex">
-          <div>
+        <div className="hidden mt-5 flex-wrap items-center justify-center gap-4 lg:flex">
+          <div className="min-w-[190px] rounded-xl border border-rr-border bg-rr-surface px-5 py-3">
             <p className="text-rr-green text-lg font-semibold leading-none">
               {drawsTracked.toLocaleString("en-GB")}
             </p>
             <p className="mt-1 text-sm text-rr-muted">Draws tracked</p>
           </div>
 
-          <div className="h-8 w-px bg-rr-border" />
-
-          <div>
+          <div className="min-w-[190px] rounded-xl border border-rr-border bg-rr-surface px-5 py-3">
             <p className="text-rr-green text-lg font-semibold leading-none">
               {updated}
             </p>

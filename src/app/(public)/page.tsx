@@ -8,8 +8,8 @@ import {
 import { SaveSearchButton } from "@/components/competitions/save-search-button";
 import { CompetitionSection } from "@/components/home/competition-section";
 import { Hero, type HeroStats } from "@/components/home/hero";
+import { LiveRadarStrip } from "@/components/home/live-radar-strip";
 import { QuickActions } from "@/components/home/quick-actions";
-import { WeeklyRadarBanner } from "@/components/home/weekly-radar-banner";
 import { FilterBar } from "@/components/layout/filter-bar";
 import { OrganizationJsonLd, WebSiteJsonLd } from "@/components/seo/structured-data";
 import {
@@ -21,6 +21,7 @@ import {
   getStats,
   getTopOpportunities,
 } from "@/lib/api";
+import { getLiveRadar } from "@/lib/live-radar";
 import { buildOpenGraph, buildTwitter } from "@/lib/og";
 import { withActiveSeasonalFilter } from "@/lib/seasonal";
 import { getSiteContent as getSanitySiteContent } from "@/sanity/queries";
@@ -155,6 +156,7 @@ export default async function Page({
     );
   }
 
+  const liveRadarPromise = getLiveRadar();
   let topOpportunities: Competition[] = [];
   let topPrizes: Competition[] = [];
   let undersold: Competition[] = [];
@@ -256,6 +258,8 @@ export default async function Page({
     siteContent = siteContent ?? null;
   }
 
+  const liveRadar = await liveRadarPromise;
+
   const heroCopy = {
     heroEyebrow: siteContent?.heroEyebrow ?? undefined,
     heroHeadingMobile: siteContent?.heroHeadingMobile ?? undefined,
@@ -273,10 +277,10 @@ export default async function Page({
         <FilterBar />
       </Suspense>
       <Hero stats={stats} copy={heroCopy} />
+      {liveRadar ? <LiveRadarStrip radar={liveRadar} /> : null}
       <QuickActions
         title={siteContent?.quickActionsTitle?.trim() || "What are you looking for?"}
       />
-      <WeeklyRadarBanner />
       <CompetitionSection
         titleStart={siteContent?.section1TitleStart?.trim() || "Top"}
         titleAccent={siteContent?.section1TitleAccent?.trim() || "Opportunities"}
