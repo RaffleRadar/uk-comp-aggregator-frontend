@@ -149,6 +149,7 @@ function LiveRadarSlide({
           alt=""
           fill
           sizes="72px"
+          loading="eager"
           className="object-cover"
           unoptimized
         />
