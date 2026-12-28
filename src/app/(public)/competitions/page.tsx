@@ -13,6 +13,7 @@ import { SpendModeBanner } from "@/components/competitions/spend-mode-banner";
 import { FilterBar } from "@/components/layout/filter-bar";
 import { getCompetitionsTotal } from "@/lib/api";
 import { buildOpenGraph, buildTwitter } from "@/lib/og";
+import { withActiveSeasonalFilter } from "@/lib/seasonal";
 import { getSiteContent } from "@/sanity/queries";
 
 const COMPETITIONS_OG_TITLE = "UK Prize Competitions & Draws | RaffleRadar";
@@ -93,7 +94,7 @@ export default async function CompetitionsPage({
   searchParams: Promise<CompetitionsPageSearchParams>;
 }) {
   let competitionsIntro: string | null = null;
-  const params = await searchParams;
+  const params = withActiveSeasonalFilter(await searchParams);
   const suspenseKey = JSON.stringify(params);
   const operatorSlug = params.operator?.trim() || undefined;
   const instantOnly = params.instantPrizes === "true";

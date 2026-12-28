@@ -1,3 +1,5 @@
+import { isSeasonalFilterHidden } from "@/lib/seasonal";
+
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
 
 export const PRIZE_PAGE_TTL = 300;
@@ -291,7 +293,7 @@ export function prizePageDescription(page: PrizePage): string {
   return `Compare ${liveDraws} live ${label} competitions from ${operatorText}. See entry prices, odds and how many entries your spend gets.`;
 }
 
-export const PRIZE_LIST_CATEGORIES = [
+const ALL_PRIZE_LIST_CATEGORIES = [
   { key: "all", label: "All" },
   { key: "vehicles", label: "Vehicles" },
   { key: "watches", label: "Watches & Jewellery" },
@@ -304,7 +306,12 @@ export const PRIZE_LIST_CATEGORIES = [
   { key: "christmas", label: "Christmas" },
 ] as const;
 
-export type PrizeListCategory = (typeof PRIZE_LIST_CATEGORIES)[number]["key"];
+export type PrizeListCategory =
+  (typeof ALL_PRIZE_LIST_CATEGORIES)[number]["key"];
+
+export const PRIZE_LIST_CATEGORIES = ALL_PRIZE_LIST_CATEGORIES.filter(
+  (item) => !isSeasonalFilterHidden(item.key),
+);
 
 export const DEFAULT_PRIZE_LIST_CATEGORY: PrizeListCategory = "all";
 export const PRIZE_LIST_TOP = 20;

@@ -22,6 +22,7 @@ import {
   getTopOpportunities,
 } from "@/lib/api";
 import { buildOpenGraph, buildTwitter } from "@/lib/og";
+import { withActiveSeasonalFilter } from "@/lib/seasonal";
 import { getSiteContent as getSanitySiteContent } from "@/sanity/queries";
 import type { Competition } from "@/types/competition";
 
@@ -66,7 +67,7 @@ export default async function Page({
 }: {
   searchParams: Promise<HomePageSearchParams>;
 }) {
-  const params = await searchParams;
+  const params = withActiveSeasonalFilter(await searchParams);
   const hasFilters = !!(
     params.category ||
     params.closing ||

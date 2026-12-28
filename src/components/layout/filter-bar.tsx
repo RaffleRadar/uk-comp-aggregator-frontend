@@ -26,6 +26,10 @@ import { RadarLoader } from "@/components/ui/RadarLoader";
 import { ChristmasTreeIcon } from "@/components/ui/christmas-tree-icon";
 import { pushEvent } from "@/lib/analytics";
 import {
+  activeSeasonalFilter,
+  isSeasonalFilterHidden,
+} from "@/lib/seasonal";
+import {
   SPEND_OPTIONS,
   formatSpendAmount,
   getCompetitionSortIdentity,
@@ -65,7 +69,7 @@ const defaultCategoryOptions: FilterOption[] = [
   { value: "other", label: "More" },
   { value: "free", label: "Free" },
   { value: "christmas", label: "Christmas" },
-];
+].filter((option) => !isSeasonalFilterHidden(option.value));
 
 const defaultClosingOptions: FilterOption[] = [
   { value: "today", label: "Today" },
@@ -208,7 +212,7 @@ export function FilterBar({
   const rawCategoryParam = searchParams.get("category");
   const categoryParam =
     rawCategoryParam === VEHICLES_LEGACY_ALL ? VEHICLES_ALL : rawCategoryParam;
-  const seasonalParam = searchParams.get("seasonal");
+  const seasonalParam = activeSeasonalFilter(searchParams.get("seasonal"));
   const currentClosing = searchParams.get("closing");
   const closing = currentClosing ?? "";
   const excludeInstant = searchParams.get("excludeInstant") === "true";
