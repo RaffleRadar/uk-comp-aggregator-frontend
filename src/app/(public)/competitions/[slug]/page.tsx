@@ -282,6 +282,9 @@ async function fetchCompetitionData(slug: string) {
       prizeModel,
       description,
       sourceUrl,
+      outboundUrl,
+      operatorOutboundUrl,
+      isAffiliate,
     } = comp;
     const totalTicketsValue =
       typeof ticketsTotal === "number" ? ticketsTotal : null;
@@ -351,6 +354,9 @@ async function fetchCompetitionData(slug: string) {
       prizeModel,
       description,
       sourceUrl,
+      outboundUrl: outboundUrl ?? sourceUrl,
+      operatorOutboundUrl: operatorOutboundUrl ?? operator?.baseUrl ?? null,
+      isAffiliate: isAffiliate === true,
       totalTicketsValue,
       remainingTickets,
       soldTickets,
@@ -422,7 +428,9 @@ export default async function Page({
     numWinners,
     prizeMake,
     prizeModel,
-    sourceUrl,
+    outboundUrl,
+    operatorOutboundUrl,
+    isAffiliate,
     history,
     similar,
     moreFromOperator,
@@ -1028,10 +1036,11 @@ export default async function Page({
               <div className="flex flex-wrap items-center gap-1.5">
                 <EnterButton
                   competitionId={compId}
-                  sourceUrl={sourceUrl}
+                  sourceUrl={outboundUrl}
                   operatorName={operator?.name ?? "Operator"}
-                  operatorUrl={operator?.baseUrl ?? null}
+                  operatorUrl={operatorOutboundUrl}
                   hasEnded={hasEnded}
+                  isAffiliate={isAffiliate}
                 />
                 <SaveActions competitionId={compId} />
               </div>

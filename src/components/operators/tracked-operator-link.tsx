@@ -9,6 +9,7 @@ type Props = {
   operatorId: string;
   operator: string;
   href: string;
+  isAffiliate?: boolean;
   className?: string;
   children: ReactNode;
 };
@@ -17,6 +18,7 @@ export function TrackedOperatorLink({
   operatorId,
   operator,
   href,
+  isAffiliate = false,
   className,
   children,
 }: Props) {
@@ -36,7 +38,7 @@ export function TrackedOperatorLink({
     <a
       href={href}
       target="_blank"
-      rel="noreferrer"
+      rel={isAffiliate ? "noreferrer sponsored" : "noreferrer"}
       onClick={handleClick}
       className={className}
     >

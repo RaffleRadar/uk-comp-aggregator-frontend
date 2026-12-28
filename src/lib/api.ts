@@ -137,6 +137,9 @@ export type CompetitionDetail = {
   prizeModel: string | null;
   description: string | null;
   sourceUrl: string | null;
+  outboundUrl?: string | null;
+  operatorOutboundUrl?: string | null;
+  isAffiliate?: boolean;
   commentCount?: number;
 };
 
@@ -180,6 +183,8 @@ export type OperatorDetail = {
   typicalSellThrough: number | null;
   typicalSellThroughSample: number | null;
   baseUrl: string | null;
+  outboundUrl: string | null;
+  isAffiliate: boolean;
   competitions: CompetitionDetail[];
 };
 
@@ -363,6 +368,8 @@ function normalizeOperatorDetail(value: unknown): OperatorDetail | null {
         : typeof data.base_url === "string"
           ? data.base_url
           : null,
+    outboundUrl: typeof data.outboundUrl === "string" ? data.outboundUrl : null,
+    isAffiliate: data.isAffiliate === true,
     competitions: normalizeCompetitionsResponse<CompetitionDetail>(
       data.competitions,
     ),

@@ -5,6 +5,7 @@ import { IconChartBar } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
 import { ScrollTopLink } from "@/components/ui/scroll-top-link";
 import { cn } from "@/lib/cn";
+import { OperatorAffiliateSetting } from "./operator-affiliate-setting";
 
 type OperatorRecord = {
   id: string;
@@ -14,6 +15,8 @@ type OperatorRecord = {
   baseUrl: string;
   competitionCount: number;
   defaultCategory: string | null;
+  affiliateType?: string | null;
+  affiliateValue?: string | null;
 };
 
 type LoadResult =
@@ -452,6 +455,11 @@ export function OperatorModeration() {
                     Used only when the prize title gives no category
                   </span>
                 </div>
+                <OperatorAffiliateSetting
+                  operatorId={item.id}
+                  initialType={item.affiliateType ?? null}
+                  initialValue={item.affiliateValue ?? null}
+                />
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
                   <div className="min-w-0 text-xs text-rr-secondary">
                     <a

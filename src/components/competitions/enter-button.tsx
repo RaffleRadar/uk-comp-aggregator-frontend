@@ -11,6 +11,7 @@ type Props = {
   operatorName: string;
   operatorUrl?: string | null;
   hasEnded?: boolean;
+  isAffiliate?: boolean;
 };
 
 export function EnterButton({
@@ -19,6 +20,7 @@ export function EnterButton({
   operatorName,
   operatorUrl,
   hasEnded = false,
+  isAffiliate = false,
 }: Props) {
   const href = hasEnded ? operatorUrl ?? sourceUrl : sourceUrl;
 
@@ -40,7 +42,9 @@ export function EnterButton({
     <a
       href={href}
       target="_blank"
-      rel="noopener noreferrer"
+      rel={
+        isAffiliate ? "noopener noreferrer sponsored" : "noopener noreferrer"
+      }
       onClick={handleClick}
       className="flex-1 bg-rr-green text-rr-on-accent font-semibold uppercase tracking-wide text-sm whitespace-nowrap rounded-lg py-3 px-4 text-center hover:opacity-90 transition-opacity flex items-center justify-center"
     >
