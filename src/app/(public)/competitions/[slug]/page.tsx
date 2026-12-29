@@ -1044,6 +1044,11 @@ export default async function Page({
                 />
                 <SaveActions competitionId={compId} />
               </div>
+              {isAffiliate && (outboundUrl || operatorOutboundUrl) ? (
+                <p className="mt-1 text-xs text-rr-muted">
+                  We may earn a commission if you enter through this link.
+                </p>
+              ) : null}
               {data.prizeComparison &&
               (hasEnded ||
                 data.prizeComparison.operators >=

@@ -382,15 +382,22 @@ export default async function OperatorPage({
               </div>
 
               {operator.baseUrl ? (
-                <TrackedOperatorLink
-                  operatorId={operator.id}
-                  operator={operator.slug}
-                  href={operator.outboundUrl ?? operator.baseUrl}
-                  isAffiliate={operator.isAffiliate}
-                  className="inline-flex h-10 shrink-0 items-center justify-center rounded-md border border-rr-border bg-rr-surface px-4 text-sm font-medium text-rr-secondary no-underline transition-colors hover:bg-rr-elevated hover:text-rr-primary"
-                >
-                  Visit operator site
-                </TrackedOperatorLink>
+                <div className="flex shrink-0 flex-col items-start gap-1 md:max-w-[240px] md:items-end">
+                  <TrackedOperatorLink
+                    operatorId={operator.id}
+                    operator={operator.slug}
+                    href={operator.outboundUrl ?? operator.baseUrl}
+                    isAffiliate={operator.isAffiliate}
+                    className="inline-flex h-10 shrink-0 items-center justify-center rounded-md border border-rr-border bg-rr-surface px-4 text-sm font-medium text-rr-secondary no-underline transition-colors hover:bg-rr-elevated hover:text-rr-primary"
+                  >
+                    Visit operator site
+                  </TrackedOperatorLink>
+                  {operator.isAffiliate ? (
+                    <p className="text-xs text-rr-muted md:text-right">
+                      We may earn a commission if you enter through this link.
+                    </p>
+                  ) : null}
+                </div>
               ) : null}
             </div>
 
