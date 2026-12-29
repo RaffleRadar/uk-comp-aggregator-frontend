@@ -38,7 +38,7 @@ export function TrackedOperatorLink({
     <a
       href={href}
       target="_blank"
-      rel={isAffiliate ? "noreferrer sponsored" : "noreferrer"}
+      rel={isAffiliate ? "noopener sponsored" : "noreferrer"}
       onClick={handleClick}
       className={className}
     >
