@@ -4,7 +4,12 @@ import { useEffect, useState } from "react";
 import { IconChevronRight } from "@tabler/icons-react";
 import { CompetitionImage } from "@/components/ui/CompetitionImage";
 import { ScrollTopLink } from "@/components/ui/scroll-top-link";
-import { type LiveRadar, type LiveRadarItem, timeAgo } from "@/lib/live-radar";
+import {
+  type LiveRadar,
+  type LiveRadarItem,
+  isOnRadar,
+  sideText,
+} from "@/lib/live-radar";
 import { cn } from "@/lib/cn";
 
 const ROTATE_MS = 5000;
@@ -22,6 +27,16 @@ const KIND = {
     text: "text-rr-secondary",
     pill: "lg:bg-rr-secondary lg:text-rr-bg",
   },
+  ending: {
+    label: "Ending soon",
+    text: "text-rr-warn",
+    pill: "lg:bg-rr-warn lg:text-rr-bg",
+  },
+  selling: {
+    label: "Selling fast",
+    text: "text-rr-green",
+    pill: "lg:bg-rr-green lg:text-rr-on-accent",
+  },
 } as const;
 
 type SlidePosition = "current" | "previous" | "next";
@@ -33,11 +48,12 @@ const POSITION: Record<SlidePosition, string> = {
 };
 
 export function LiveRadarStrip({ radar }: { radar: LiveRadar }) {
-  const { items, generatedAt } = radar;
+  const { generatedAt } = radar;
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [preloaded, setPreloaded] = useState(false);
   const [nowMs, setNowMs] = useState(() => new Date(generatedAt).getTime());
+  const items = radar.items.filter((item) => isOnRadar(item, nowMs));
 
   useEffect(() => {
     const timer = window.setTimeout(() => setPreloaded(true), PRELOAD_MS);
@@ -128,7 +144,7 @@ function LiveRadarSlide({
   nowMs: number;
 }) {
   const kind = KIND[item.kind];
-  const ago = timeAgo(item.at, nowMs);
+  const side = sideText(item, nowMs);
   const isCurrent = position === "current";
 
   return (
@@ -169,8 +185,8 @@ function LiveRadarSlide({
         </span>
       </span>
       <span className="shrink-0 text-xs text-rr-secondary lg:text-sm">
-        <span className="lg:hidden">{ago.short}</span>
-        <span className="hidden lg:inline">{ago.long}</span>
+        <span className="lg:hidden">{side.short}</span>
+        <span className="hidden lg:inline">{side.long}</span>
       </span>
       <IconChevronRight
         aria-hidden="true"
