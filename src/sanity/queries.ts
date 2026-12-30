@@ -176,6 +176,8 @@ export const SITE_SETTINGS = `*[_type == "siteSettings"][0]{
   footerCopyright,
   footerDisclaimer,
   footerTagline,
+  facebookUrl,
+  instagramUrl,
   ogImage
 }`;
 

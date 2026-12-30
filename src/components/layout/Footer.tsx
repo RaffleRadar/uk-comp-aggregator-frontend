@@ -3,6 +3,7 @@ import { sanityClient } from "@/sanity/client";
 import { SITE_SETTINGS } from "@/sanity/queries";
 import { ScrollTopLink } from "@/components/ui/scroll-top-link";
 import { FooterNewsletter } from "@/components/layout/footer-newsletter";
+import { FooterSocialLinks } from "@/components/layout/footer-social-links";
 
 type FooterLink = {
   label: string;
@@ -20,7 +21,12 @@ type SiteSettingsData = {
   footerCopyright?: string | null;
   footerDisclaimer?: string | null;
   footerTagline?: string | null;
+  facebookUrl?: string | null;
+  instagramUrl?: string | null;
 };
+
+const DEFAULT_FACEBOOK_URL = "https://www.facebook.com/raffleradar";
+const DEFAULT_INSTAGRAM_URL = "https://www.instagram.com/raffleradar.co.uk/";
 
 function isExternalHref(href: string) {
   return href.startsWith("http://") || href.startsWith("https://");
@@ -53,6 +59,8 @@ export async function Footer({ compact = false }: { compact?: boolean } = {}) {
       : [];
 
   const columns = footerColumns.length ? footerColumns : fallbackColumns;
+  const facebookUrl = settings?.facebookUrl?.trim() || DEFAULT_FACEBOOK_URL;
+  const instagramUrl = settings?.instagramUrl?.trim() || DEFAULT_INSTAGRAM_URL;
   const currentYear = new Date().getFullYear();
   const footerCopyright =
     settings?.footerCopyright?.trim() || `© ${currentYear} RaffleRadar. All rights reserved.`;
@@ -122,6 +130,15 @@ export async function Footer({ compact = false }: { compact?: boolean } = {}) {
                         </li>
                       ))}
                     </ul>
+
+                    {index === columns.length - 1 ? (
+                      <div className="mt-8">
+                        <h2 className="mb-4 text-xs font-semibold uppercase tracking-[0.14em] text-rr-muted">
+                          Follow us
+                        </h2>
+                        <FooterSocialLinks facebookUrl={facebookUrl} instagramUrl={instagramUrl} />
+                      </div>
+                    ) : null}
                   </div>
                 ))}
               </div>
@@ -176,6 +193,12 @@ export async function Footer({ compact = false }: { compact?: boolean } = {}) {
                     </ul>
                   </details>
                 ))}
+                <div className="flex items-center justify-between pt-6">
+                  <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-rr-primary">
+                    Follow us
+                  </h2>
+                  <FooterSocialLinks facebookUrl={facebookUrl} instagramUrl={instagramUrl} />
+                </div>
               </div>
             </div>
           ) : null}

@@ -146,6 +146,20 @@ export const siteSettings = defineType(
       validation: (rule) => rule.max(120),
     }),
     defineField({
+      name: "facebookUrl",
+      title: "Facebook page",
+      description: "Full link for the footer icon. Leave empty to use the default page.",
+      type: "url",
+      validation: (rule) => rule.uri({ scheme: ["https"] }),
+    }),
+    defineField({
+      name: "instagramUrl",
+      title: "Instagram page",
+      description: "Full link for the footer icon. Leave empty to use the default page.",
+      type: "url",
+      validation: (rule) => rule.uri({ scheme: ["https"] }),
+    }),
+    defineField({
       name: "ogImage",
       title: "Social share image (1200x630)",
       description:
