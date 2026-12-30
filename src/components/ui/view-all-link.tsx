@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import type { ComponentProps, MouseEvent } from "react";
 import {
   parseSpend,
@@ -11,6 +11,14 @@ import {
 } from "@/lib/spend-mode";
 
 const SCROLL_FLAG = "rr-scroll-top-on-nav";
+
+function subscribeToNothing() {
+  return () => undefined;
+}
+
+function readServerSpend() {
+  return null;
+}
 
 type ViewAllLinkProps = ComponentProps<typeof Link> & {
   ignoreSpend?: boolean;
@@ -23,12 +31,11 @@ export function ViewAllLink({
   ...props
 }: ViewAllLinkProps) {
   const searchParams = useSearchParams();
-  const [cookieSpend, setCookieSpend] = useState<number | null>(null);
-
-  useEffect(() => {
-    if (ignoreSpend) return;
-    setCookieSpend(readSpendCookie());
-  }, [ignoreSpend]);
+  const cookieSpend = useSyncExternalStore(
+    subscribeToNothing,
+    readSpendCookie,
+    readServerSpend,
+  );
 
   const finalHref = useMemo(() => {
     const hrefAsString = typeof href === "string" ? href : href?.toString() ?? "";

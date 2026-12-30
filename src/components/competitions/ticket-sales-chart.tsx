@@ -138,7 +138,7 @@ export function TicketSalesChart({ history, hasEnded = false, isSoldOut = false 
               }}
               labelStyle={{ color: "var(--text-primary)", fontWeight: 600 }}
               formatter={(value) => [`${value}%`, "Sold"]}
-              labelFormatter={(label) => tooltipTimeFormat.format(new Date(label))}
+              labelFormatter={(label) => tooltipTimeFormat.format(new Date(label as string | number))}
             />
             <Area
               type="monotone"
