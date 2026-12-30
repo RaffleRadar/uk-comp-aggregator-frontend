@@ -55,7 +55,7 @@ const dateOptions = {
 
 export const ad = defineType({
   name: "ad",
-  title: "Ads",
+  title: "Ad",
   type: "document",
   fieldsets: [
     {
@@ -82,7 +82,7 @@ export const ad = defineType({
       title: "Name",
       type: "string",
       description:
-        "For your own reference, for example Apex £5,000 cash draw. Not shown on the site.",
+        "For your own reference, for example Apex £5,000 cash draw. Also used as the image description when that is left empty.",
       validation: (rule) => rule.required().max(80),
     }),
     defineField({
@@ -170,7 +170,7 @@ export const ad = defineType({
       name: "labelInImage",
       title: "The image already has an Advertisement or Sponsored label",
       type: "boolean",
-      description: "When off, the site adds a small Advertisement label.",
+      description: "When off, the site adds a small Advertisement label above the image.",
       initialValue: false,
       hidden: ({ document }) => isCodeAd(document),
     }),
@@ -180,7 +180,7 @@ export const ad = defineType({
       type: "text",
       rows: 6,
       description:
-        "The ad code from the network for desktop, pasted exactly as provided. Network ads are shown only to visitors who accepted cookies.",
+        "The ad code from the network for desktop, pasted exactly as provided. Network ads are shown only to visitors who accepted cookies. Where the ad does not fit, the mobile code is used instead, or nothing is shown if there is none.",
       hidden: ({ document }) => !isCodeAd(document),
       validation: (rule) =>
         rule.custom((value, context) =>
@@ -217,7 +217,7 @@ export const ad = defineType({
       type: "text",
       rows: 6,
       description:
-        "The ad code for phones. Network ads do not scale down, so without it this ad is not shown on phones.",
+        "The ad code for phones. Network ads do not scale down, so without it this ad is not shown on phones. 320px wide fits most phones, wider ads are hidden on narrow ones.",
       hidden: ({ document }) => !isCodeAd(document),
       validation: (rule) =>
         rule.custom((value, context) =>
