@@ -5,9 +5,10 @@ import {
   type AdImageUrlBuilder,
   type AdPlacement,
 } from "@/lib/ad-rules";
+import { adsForPage } from "@/lib/ad-slot";
 import { sanityClient, urlFor } from "@/sanity/client";
 
-const ADS_TTL_SECONDS = 300;
+const ADS_TTL_SECONDS = 3600;
 
 export const ADS_BY_PLACEMENT = `*[_type == "ad" && placement == $placement && isActive != false && (!defined(endsAt) || dateTime(endsAt) > dateTime(now()))] | order(_createdAt asc){
   _id,
@@ -59,4 +60,12 @@ export async function getAds(placement: AdPlacement): Promise<Ad[]> {
   } catch {
     return [];
   }
+}
+
+export async function getAdSlot(
+  placement: AdPlacement,
+): Promise<{ ads: Ad[]; renderedAt: number }> {
+  const ads = await getAds(placement);
+  const renderedAt = Date.now();
+  return { ads: adsForPage(ads, renderedAt), renderedAt };
 }

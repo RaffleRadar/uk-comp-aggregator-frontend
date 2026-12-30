@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { RadarLoader } from "@/components/ui/RadarLoader";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
+import { MiddleAd } from "@/components/ads/middle-ad";
 import {
   CompetitionGrid,
   CompetitionResultsHeading,
@@ -265,6 +266,8 @@ export default async function CompetitionsPage({
       <Suspense fallback={null}>
         <FilterBar />
       </Suspense>
+
+      <MiddleAd className="pt-3" />
 
       <Suspense fallback={null}>
         <SpendModeBanner />

@@ -30,6 +30,7 @@ function AdImageLink({ ad }: { ad: ImageAd }) {
           width={mobile.width}
           height={mobile.height}
           alt={ad.alt}
+          loading="lazy"
           decoding="async"
           className="h-auto w-full"
         />

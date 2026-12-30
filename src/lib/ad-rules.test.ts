@@ -265,13 +265,13 @@ describe("network code ads", () => {
   it("checks code sizes against the limits of each screen", () => {
     assert.equal(codeSizeError("desktop", "width", 728), null);
     assert.equal(codeSizeError("desktop", "width", 120), null);
-    assert.equal(codeSizeError("desktop", "width", 1160), null);
+    assert.equal(codeSizeError("desktop", "width", 1100), null);
     assert.equal(codeSizeError("desktop", "height", 600), null);
     assert.equal(codeSizeError("mobile", "width", 360), null);
     assert.equal(codeSizeError("mobile", "height", 30), null);
     assert.equal(
       codeSizeError("desktop", "width", 119),
-      "Use a value from 120 to 1160.",
+      "Use a value from 120 to 1100.",
     );
     assert.equal(
       codeSizeError("desktop", "height", 601),

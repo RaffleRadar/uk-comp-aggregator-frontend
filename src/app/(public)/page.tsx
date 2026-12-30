@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { MiddleAd } from "@/components/ads/middle-ad";
 import {
   CompetitionGrid,
   CompetitionResultsHeading,
@@ -121,6 +122,7 @@ export default async function Page({
         <Suspense fallback={null}>
           <FilterBar />
         </Suspense>
+        <MiddleAd className="pt-3" />
         <Suspense fallback={null}>
           <SaveSearchButton />
         </Suspense>
@@ -294,6 +296,7 @@ export default async function Page({
       <QuickActions
         title={siteContent?.quickActionsTitle?.trim() || "What are you looking for?"}
       />
+      <MiddleAd className="pb-1 pt-2 lg:pt-0" />
       <CompetitionSection
         titleStart={siteContent?.section1TitleStart?.trim() || "Top"}
         titleAccent={siteContent?.section1TitleAccent?.trim() || "Opportunities"}

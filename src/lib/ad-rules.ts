@@ -9,7 +9,7 @@ export const AD_CODE_SIZE_LIMITS: Record<
   AdScreen,
   Record<AdDimension, { min: number; max: number }>
 > = {
-  desktop: { width: { min: 120, max: 1160 }, height: { min: 30, max: 600 } },
+  desktop: { width: { min: 120, max: 1100 }, height: { min: 30, max: 600 } },
   mobile: { width: { min: 120, max: 360 }, height: { min: 30, max: 300 } },
 };
 
