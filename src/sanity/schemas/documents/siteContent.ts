@@ -133,6 +133,28 @@ export const siteContent = defineType(
         validation: (rule) => rule.max(90),
       }),
       defineField({
+        name: "section7TitleStart",
+        title: "Free competitions — Title start",
+        type: "string",
+        group: "sections",
+        validation: (rule) => rule.max(30),
+      }),
+      defineField({
+        name: "section7TitleAccent",
+        title: "Free competitions — Accent word",
+        description: "Shown in the accent colour",
+        type: "string",
+        group: "sections",
+        validation: (rule) => rule.max(30),
+      }),
+      defineField({
+        name: "section7Subtitle",
+        title: "Free competitions — Subtitle",
+        type: "string",
+        group: "sections",
+        validation: (rule) => rule.max(90),
+      }),
+      defineField({
         name: "section4TitleStart",
         title: "Top Prizes right now — Title start",
         type: "string",

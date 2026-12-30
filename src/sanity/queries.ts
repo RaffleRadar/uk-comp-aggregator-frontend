@@ -205,6 +205,9 @@ export const SITE_CONTENT = `*[_type == "siteContent"][0]{
   section6TitleStart,
   section6TitleAccent,
   section6Subtitle,
+  section7TitleStart,
+  section7TitleAccent,
+  section7Subtitle,
   competitionsIntro,
   operatorsIntro,
   reviewsIntro,
@@ -246,6 +249,9 @@ type SiteContentData = {
   section6TitleStart?: string | null;
   section6TitleAccent?: string | null;
   section6Subtitle?: string | null;
+  section7TitleStart?: string | null;
+  section7TitleAccent?: string | null;
+  section7Subtitle?: string | null;
   competitionsIntro?: string | null;
   operatorsIntro?: string | null;
   reviewsIntro?: string | null;

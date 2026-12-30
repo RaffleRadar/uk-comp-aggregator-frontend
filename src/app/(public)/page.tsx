@@ -158,6 +158,7 @@ export default async function Page({
 
   const liveRadarPromise = getLiveRadar();
   let topOpportunities: Competition[] = [];
+  let freeCompetitions: Competition[] = [];
   let topPrizes: Competition[] = [];
   let undersold: Competition[] = [];
   let recentlyEnded: Competition[] = [];
@@ -174,6 +175,7 @@ export default async function Page({
   try {
     const [
       topOpportunitiesResult,
+      freeCompetitionsResult,
       topPrizesResult,
       undersoldResult,
       recentlyEndedResult,
@@ -189,13 +191,22 @@ export default async function Page({
         excludeTickets: true,
       }),
       getCompetitions({
+        freeOnly: true,
+        sortBy: "createdAt",
+        sortOrder: "desc",
+        excludeSoldOut: true,
+        excludeGames: true,
+        excludeTickets: true,
+        limit: 4,
+      }),
+      getCompetitions({
         minPrizeValue: 5000,
         category: "cars,houses,bikes",
         sortBy: "prizeValue",
         sortOrder: "desc",
         excludeGames: true,
         excludeTickets: true,
-        limit: 8,
+        limit: 4,
       }),
       getMostUndersold({
         limit: 8,
@@ -230,6 +241,7 @@ export default async function Page({
     ]);
 
     topOpportunities = topOpportunitiesResult as Competition[];
+    freeCompetitions = freeCompetitionsResult as Competition[];
     topPrizes = topPrizesResult as Competition[];
     undersold = undersoldResult as Competition[];
     recentlyEnded = recentlyEndedResult as Competition[];
@@ -244,6 +256,7 @@ export default async function Page({
     };
   } catch {
     topOpportunities = [];
+    freeCompetitions = [];
     topPrizes = [];
     undersold = [];
     recentlyEnded = [];
@@ -294,6 +307,13 @@ export default async function Page({
         subtitle={siteContent?.section2Subtitle?.trim() || "Low-sold competitions closing today"}
         viewAllHref="/competitions?section=most-undersold&sortBy=undersoldCascade&sortOrder=asc&excludeTickets=true"
         competitions={undersold}
+      />
+      <CompetitionSection
+        titleStart={siteContent?.section7TitleStart?.trim() || "FREE"}
+        titleAccent={siteContent?.section7TitleAccent?.trim() || "COMPETITIONS"}
+        subtitle={siteContent?.section7Subtitle?.trim() || "The latest free-to-enter draws"}
+        viewAllHref="/competitions?section=free-competitions&freeOnly=true&sortBy=createdAt&sortOrder=desc&excludeSoldOut=true&excludeTickets=true"
+        competitions={freeCompetitions}
       />
       <CompetitionSection
         titleStart={siteContent?.section4TitleStart?.trim() || "Top Prizes"}

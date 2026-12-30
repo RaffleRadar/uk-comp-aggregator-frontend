@@ -34,6 +34,7 @@ export type CompetitionResultsHeadingParams = {
 const sectionBaseTitles: Record<string, string> = {
   "most-undersold": "Most Undersold",
   "top-opportunities": "Top Picks",
+  "free-competitions": "Free Competitions",
   "top-prizes": "Top Prizes",
   "selling-fast": "Selling Fast",
   "ending-today": "Ending Today",
@@ -46,6 +47,7 @@ const sectionDefaultSorts: Record<
 > = {
   "most-undersold": { sortBy: "undersoldCascade", sortOrder: "asc" },
   "top-opportunities": { sortBy: "opportunityScore", sortOrder: "desc" },
+  "free-competitions": { sortBy: "createdAt", sortOrder: "desc" },
   "top-prizes": { sortBy: "prizeValue", sortOrder: "desc" },
   "selling-fast": { sortBy: "percentSold", sortOrder: "desc" },
   "ending-today": { sortBy: "endsAt", sortOrder: "asc" },
@@ -181,6 +183,8 @@ export function CompetitionResultsHeading({
     : categoryLeadsTitle
       ? categoryLabel
       : (effectiveSectionTitle ?? "All Competitions");
+  const freeLeadsTitle =
+    !searchTerm && sectionActive && section === "free-competitions";
   const closingKey = params.closing?.trim() || "";
   const closingLabel =
     sectionActive && section === "ending-today"
@@ -205,7 +209,7 @@ export function CompetitionResultsHeading({
             : null;
         })()
       : null,
-    params.freeOnly === "true" ? "Free" : null,
+    params.freeOnly === "true" && !freeLeadsTitle ? "Free" : null,
     getSeasonalLabel(params.seasonal),
     instantOnly && explicitCategoryLabel !== null ? "Instants" : null,
   ].filter((value): value is string => Boolean(value));
