@@ -7,7 +7,6 @@ import {
   CompetitionResultsHeading,
   resolveCompetitionOperatorLabel,
 } from "@/components/competitions/competition-grid";
-import { NewsletterSignupBanner } from "@/components/competitions/newsletter-signup-banner";
 import { SaveSearchButton } from "@/components/competitions/save-search-button";
 import { SpendModeBanner } from "@/components/competitions/spend-mode-banner";
 import { FilterBar } from "@/components/layout/filter-bar";
@@ -298,12 +297,6 @@ export default async function CompetitionsPage({
         showBackButton
         backHref="/"
       />
-
-      <section className="pt-4">
-        <div className="container">
-          <NewsletterSignupBanner />
-        </div>
-      </section>
 
       <Suspense
         key={suspenseKey}

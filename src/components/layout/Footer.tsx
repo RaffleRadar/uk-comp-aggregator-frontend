@@ -2,6 +2,7 @@ import Image from "next/image";
 import { sanityClient } from "@/sanity/client";
 import { SITE_SETTINGS } from "@/sanity/queries";
 import { ScrollTopLink } from "@/components/ui/scroll-top-link";
+import { FooterNewsletter } from "@/components/layout/footer-newsletter";
 
 type FooterLink = {
   label: string;
@@ -63,8 +64,8 @@ export async function Footer({ compact = false }: { compact?: boolean } = {}) {
   return (
     <footer className={compact ? "mt-6 border-t border-rr-border bg-rr-bg md:mt-8" : "mt-10 border-t border-rr-border bg-rr-bg md:mt-20"}>
       <div className="container py-8 md:py-16">
-        <div className="flex flex-col gap-12 lg:flex-row lg:items-start lg:justify-between lg:gap-16">
-          <div className="max-w-[320px]">
+        <div className="grid grid-cols-1 gap-y-8 lg:grid-cols-[minmax(0,26rem)_auto] lg:grid-rows-[auto_1fr] lg:justify-between lg:gap-x-16 lg:gap-y-8">
+          <div className="max-w-[26rem] lg:col-start-1 lg:row-start-1">
             <ScrollTopLink
               href="/"
               className="inline-flex items-end gap-3.5 text-rr-primary no-underline"
@@ -75,7 +76,7 @@ export async function Footer({ compact = false }: { compact?: boolean } = {}) {
                 alt="RaffleRadar"
                 width={68}
                 height={68}
-                className="h-16 w-16 shrink-0 md:h-[68px] md:w-[68px]"
+                className="-ml-2 h-16 w-16 shrink-0 md:h-[68px] md:w-[68px]"
                 priority
               />
               <span className="text-lg font-semibold leading-none tracking-[-0.4px] md:text-xl">
@@ -88,7 +89,7 @@ export async function Footer({ compact = false }: { compact?: boolean } = {}) {
           </div>
 
           {columns.length ? (
-            <div className="w-full lg:w-auto">
+            <div className="w-full lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:w-auto">
               <div className="hidden gap-10 sm:grid sm:grid-cols-2 lg:grid-cols-3 lg:gap-14">
                 {columns.map((column, index) => (
                   <div key={`${column.heading ?? "footer"}-${index}`} className="min-w-[150px]">
@@ -178,22 +179,14 @@ export async function Footer({ compact = false }: { compact?: boolean } = {}) {
               </div>
             </div>
           ) : null}
+
+          <FooterNewsletter className="w-full max-w-[26rem] lg:col-start-1 lg:row-start-2 lg:self-start" />
         </div>
 
-        <div className="mt-8 flex flex-col gap-4 pt-2 md:mt-12 md:border-t md:border-rr-border md:pt-6 md:flex-row md:items-start md:justify-between">
-          <div className="flex flex-col gap-3">
-            <p className="text-sm text-rr-muted">{footerCopyright}</p>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-              <ScrollTopLink
-                href="/contact"
-                className="text-sm text-rr-secondary underline underline-offset-4 transition-colors hover:text-rr-primary"
-              >
-                Contact
-              </ScrollTopLink>
-            </div>
-          </div>
+        <div className="mt-8 flex flex-col gap-3 pt-2 md:mt-12 md:border-t md:border-rr-border md:pt-6">
+          <p className="text-sm text-rr-muted">{footerCopyright}</p>
           {footerDisclaimer ? (
-            <p className="max-w-[560px] text-xs leading-6 text-rr-muted">{footerDisclaimer}</p>
+            <p className="text-xs leading-6 text-rr-muted">{footerDisclaimer}</p>
           ) : null}
         </div>
       </div>
