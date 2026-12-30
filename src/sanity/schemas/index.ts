@@ -6,6 +6,7 @@ import { operatorsBlock } from "./blocks/operatorsBlock";
 import { richTextBlock } from "./blocks/richTextBlock";
 import { statsBlock } from "./blocks/statsBlock";
 import { stepsBlock } from "./blocks/stepsBlock";
+import { ad } from "./documents/ad";
 import { howItWorksPage } from "./documents/howItWorksPage";
 import { offer } from "./documents/offer";
 import { operatorProfile } from "./documents/operatorProfile";
@@ -24,6 +25,7 @@ export const schemaTypes = [
   post,
   operatorProfile,
   offer,
+  ad,
   prizePage,
   siteContent,
   siteSettings,

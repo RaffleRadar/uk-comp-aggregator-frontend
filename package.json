@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "NODE_ENV=production next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "rm -rf out/tests && tsc -p tsconfig.test.json && find out/tests -name \"*.test.js\" -exec node --test {} +"
   },
   "dependencies": {
     "@fontsource/inter": "^5.2.8",

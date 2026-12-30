@@ -57,6 +57,16 @@ const sanityConfig = defineConfig({
                   ]),
               ),
             S.listItem()
+              .title("Ads")
+              .schemaType("ad")
+              .child(
+                S.documentTypeList("ad")
+                  .title("Ads")
+                  .defaultOrdering([
+                    { field: "_createdAt", direction: "desc" },
+                  ]),
+              ),
+            S.listItem()
               .title("Prize pages")
               .schemaType("prizePage")
               .child(
