@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { useNewsletter } from "@/contexts/newsletter-context";
 import { confirmNewsletterSubscription, unsubscribeFromNewsletter } from "@/lib/api";
 import { cn } from "@/lib/cn";
 
@@ -183,16 +184,24 @@ export function NewsletterTokenActionCard({
   token,
 }: NewsletterTokenActionCardProps) {
   const copy = buttonCopy[action];
+  const { markConfirmedLocally, markUnsubscribedLocally } = useNewsletter();
+
+  async function handleAction(normalizedToken: string) {
+    if (action === "confirm") {
+      await confirmNewsletterSubscription(normalizedToken);
+      markConfirmedLocally();
+      return;
+    }
+
+    await unsubscribeFromNewsletter(normalizedToken);
+    markUnsubscribedLocally();
+  }
 
   return (
     <TokenActionCard
       token={token}
       copy={copy}
-      onAction={(normalizedToken) =>
-        action === "confirm"
-          ? confirmNewsletterSubscription(normalizedToken)
-          : unsubscribeFromNewsletter(normalizedToken)
-      }
+      onAction={handleAction}
     />
   );
 }

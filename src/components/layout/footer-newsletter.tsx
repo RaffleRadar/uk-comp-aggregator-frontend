@@ -4,6 +4,7 @@ import type { ComponentProps, MouseEvent } from "react";
 import { useRef, useState } from "react";
 import { IconMail } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/contexts/auth-context";
 import { useNewsletter } from "@/contexts/newsletter-context";
 import { subscribeToNewsletter } from "@/lib/api";
 import { cn } from "@/lib/cn";
@@ -16,6 +17,9 @@ const fieldBase =
 const fieldInvalid =
   "border-red-500 dark:border-red-500/70 focus-visible:border-red-500 focus-visible:ring-red-500/25";
 
+const messageBox =
+  "mt-4 flex min-h-[72px] items-center rounded-xl bg-rr-elevated px-4 py-3 text-sm";
+
 const cardActive =
   "focus-within:border-rr-green focus-within:shadow-[0_0_24px_-6px_var(--accent)] group-hover:-translate-y-1 group-hover:border-rr-green group-hover:shadow-[0_0_24px_-6px_var(--accent)] motion-reduce:transition-none motion-reduce:group-hover:translate-y-0";
 
@@ -24,14 +28,28 @@ function isValidEmail(value: string) {
 }
 
 export function FooterNewsletter({ className }: { className?: string }) {
-  const { state, markSubscribedLocally } = useNewsletter();
+  const { status: authStatus } = useAuth();
+  const {
+    state,
+    isLoading,
+    error: stateError,
+    refetch,
+    markSubscribedLocally,
+  } = useNewsletter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const [status, setStatus] = useState<"idle" | "submitting" | "success">("idle");
 
-  const isSubscribed = state === "subscribed" || state === "pending";
-  const isFormVisible = status !== "success" && !isSubscribed;
+  const isResolved =
+    authStatus !== "loading" &&
+    !isLoading &&
+    (state !== null || stateError !== null);
+  const isAwaitingConfirmation =
+    status === "success" || (isResolved && state === "pending");
+  const isSubscribed =
+    !isAwaitingConfirmation && isResolved && state === "subscribed";
+  const isFormVisible = isResolved && !isAwaitingConfirmation && !isSubscribed;
 
   function handleCardClick(event: MouseEvent<HTMLElement>) {
     const target = event.target as HTMLElement;
@@ -71,6 +89,9 @@ export function FooterNewsletter({ className }: { className?: string }) {
       setEmail("");
       setStatus("success");
       markSubscribedLocally();
+      if (authStatus === "authenticated") {
+        refetch();
+      }
     } catch (submitError) {
       setStatus("idle");
       setError(
@@ -106,17 +127,19 @@ export function FooterNewsletter({ className }: { className?: string }) {
           Our pick of UK prize competitions, delivered weekly.
         </p>
 
-        {status === "success" ? (
+        {isAwaitingConfirmation ? (
           <p
-            className="mt-4 rounded-xl bg-rr-elevated px-4 py-3 text-sm text-rr-primary"
+            className={cn(messageBox, "text-rr-primary")}
             aria-live="polite"
           >
             Check your email and click the link to confirm your signup. The email can take a little longer to arrive.
           </p>
         ) : isSubscribed ? (
-          <p className="mt-4 rounded-xl bg-rr-elevated px-4 py-3 text-sm text-rr-primary">
+          <p className={cn(messageBox, "text-rr-primary")}>
             You&apos;re subscribed to Weekly Competition Picks.
           </p>
+        ) : !isFormVisible ? (
+          <div className="mt-4 min-h-[72px]" aria-hidden="true" />
         ) : (
           <form onSubmit={handleSubmit} noValidate className="mt-4">
             <div className="flex items-start gap-2 sm:gap-3">

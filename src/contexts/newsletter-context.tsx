@@ -20,20 +20,42 @@ type NewsletterContextValue = {
   error: string | null;
   refetch: () => void;
   markSubscribedLocally: () => void;
+  markConfirmedLocally: () => void;
+  markUnsubscribedLocally: () => void;
 };
 
+type LocalState = "subscribed" | "pending" | "not_subscribed";
+
 const LOCAL_STORAGE_KEY = "newsletter_subscribed";
+const LOCAL_VALUE_SUBSCRIBED = "1";
+const LOCAL_VALUE_PENDING = "pending";
 
 const NewsletterContext = createContext<NewsletterContextValue | null>(null);
 
-function persistLocalSubscribed(value: boolean) {
+function readLocalState(): LocalState {
+  try {
+    const value = localStorage.getItem(LOCAL_STORAGE_KEY);
+
+    if (value === LOCAL_VALUE_PENDING) {
+      return "pending";
+    }
+
+    return value === LOCAL_VALUE_SUBSCRIBED ? "subscribed" : "not_subscribed";
+  } catch {
+    return "not_subscribed";
+  }
+}
+
+function persistLocalState(value: LocalState) {
   if (typeof window === "undefined") {
     return;
   }
 
   try {
-    if (value) {
-      localStorage.setItem(LOCAL_STORAGE_KEY, "1");
+    if (value === "subscribed") {
+      localStorage.setItem(LOCAL_STORAGE_KEY, LOCAL_VALUE_SUBSCRIBED);
+    } else if (value === "pending") {
+      localStorage.setItem(LOCAL_STORAGE_KEY, LOCAL_VALUE_PENDING);
     } else {
       localStorage.removeItem(LOCAL_STORAGE_KEY);
     }
@@ -80,7 +102,7 @@ export function NewsletterProvider({
   const [serverState, setServerState] = useState<NewsletterState | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [localSubscribed, setLocalSubscribed] = useState<boolean | null>(null);
+  const [localState, setLocalState] = useState<LocalState | null>(null);
 
   const fetchState = useCallback(async () => {
     if (!isAuthenticated) {
@@ -94,10 +116,8 @@ export function NewsletterProvider({
         "/me",
       );
       setServerState(response.state);
-      const nextLocalSubscribed =
-        response.state === "subscribed" || response.state === "pending";
-      persistLocalSubscribed(nextLocalSubscribed);
-      setLocalSubscribed(nextLocalSubscribed);
+      persistLocalState(response.state);
+      setLocalState(response.state);
     } catch (err) {
       setError(getErrorMessage(err, "Failed to load newsletter state."));
       setServerState(null);
@@ -108,11 +128,7 @@ export function NewsletterProvider({
 
   useEffect(() => {
     const timeoutId = window.setTimeout(() => {
-      try {
-        setLocalSubscribed(localStorage.getItem(LOCAL_STORAGE_KEY) === "1");
-      } catch {
-        setLocalSubscribed(false);
-      }
+      setLocalState(readLocalState());
     }, 0);
 
     return () => {
@@ -131,18 +147,35 @@ export function NewsletterProvider({
   }, [fetchState]);
 
   const markSubscribedLocally = useCallback(() => {
-    persistLocalSubscribed(true);
-    setLocalSubscribed(true);
+    if (readLocalState() === "subscribed") {
+      return;
+    }
+    persistLocalState("pending");
+    setLocalState("pending");
   }, []);
+
+  const markConfirmedLocally = useCallback(() => {
+    persistLocalState("subscribed");
+    setLocalState("subscribed");
+    if (isAuthenticated) {
+      void fetchState();
+    }
+  }, [isAuthenticated, fetchState]);
+
+  const markUnsubscribedLocally = useCallback(() => {
+    persistLocalState("not_subscribed");
+    setLocalState("not_subscribed");
+    if (isAuthenticated) {
+      void fetchState();
+    }
+  }, [isAuthenticated, fetchState]);
 
   const effectiveState: NewsletterState | null = useMemo(() => {
     if (isAuthenticated) {
       return serverState;
     }
-    if (localSubscribed === true) return "subscribed";
-    if (localSubscribed === false) return "not_subscribed";
-    return null;
-  }, [isAuthenticated, serverState, localSubscribed]);
+    return localState;
+  }, [isAuthenticated, serverState, localState]);
 
   const value = useMemo<NewsletterContextValue>(
     () => ({
@@ -151,8 +184,18 @@ export function NewsletterProvider({
       error,
       refetch: fetchState,
       markSubscribedLocally,
+      markConfirmedLocally,
+      markUnsubscribedLocally,
     }),
-    [effectiveState, isLoading, error, fetchState, markSubscribedLocally],
+    [
+      effectiveState,
+      isLoading,
+      error,
+      fetchState,
+      markSubscribedLocally,
+      markConfirmedLocally,
+      markUnsubscribedLocally,
+    ],
   );
 
   return (
