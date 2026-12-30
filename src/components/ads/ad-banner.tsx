@@ -13,7 +13,7 @@ function AdImageLink({ ad }: { ad: ImageAd }) {
       href={ad.href}
       target="_blank"
       rel="noopener sponsored"
-      className="block overflow-hidden rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rr-green"
+      className="block overflow-hidden rounded-xl transition duration-200 ease-out hover:-translate-y-0.5 hover:shadow-[0_0_32px_-4px_var(--accent)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rr-green"
     >
       <picture>
         <source
