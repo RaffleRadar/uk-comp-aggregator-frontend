@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { IconBellRinging } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
 import { SignInModal } from "@/components/auth/sign-in-modal";
 import { useAuth } from "@/contexts/auth-context";
@@ -427,8 +428,20 @@ export function SaveSearchButton() {
               void handleSave();
             }}
           >
-            {isAlreadySaved ? "Alert live" : isSubmitting ? "Saving..." : "Save this search"}
+            {isAlreadySaved ? (
+              "Alert live"
+            ) : isSubmitting ? (
+              "Saving..."
+            ) : (
+              <>
+                <IconBellRinging aria-hidden="true" className="h-5 w-5 shrink-0" />
+                Get Alerts for This Search
+              </>
+            )}
           </Button>
+          <p className="text-center text-xs text-rr-secondary sm:hidden">
+            Free alerts when new matching competitions appear.
+          </p>
         </div>
 
         {feedback ? (
