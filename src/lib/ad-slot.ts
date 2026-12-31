@@ -2,6 +2,7 @@ import { isAdLive, type Ad } from "./ad-rules";
 
 export const AD_CLOCK_STEP_MS = 60_000;
 export const AD_PAGE_HORIZON_MS = 2 * 60 * 60 * 1000;
+export const AD_ROTATE_MS = 8000;
 
 export type AdTopSlot = "none" | "mobile" | "wide" | "content";
 
@@ -48,9 +49,17 @@ export function liveAds(ads: readonly Ad[], nowMs: number): Ad[] {
   return ads.filter((ad) => isAdLive(ad, nowMs));
 }
 
-export function pickAd(ads: readonly Ad[], nowMs: number, roll = 0): Ad | null {
+export function pickAd(
+  ads: readonly Ad[],
+  nowMs: number,
+  roll = 0,
+  step = 0,
+): Ad | null {
   const live = liveAds(ads, nowMs);
   if (live.length === 0) return null;
-  const index = Math.floor(roll * live.length);
-  return live[Math.min(Math.max(index, 0), live.length - 1)];
+  const first = Math.min(
+    Math.max(Math.floor(roll * live.length), 0),
+    live.length - 1,
+  );
+  return live[(first + step) % live.length];
 }
