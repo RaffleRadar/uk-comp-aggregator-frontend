@@ -168,9 +168,9 @@ export const ad = defineType({
     }),
     defineField({
       name: "labelInImage",
-      title: "The image already has an Advertisement or Sponsored label",
+      title: "Hide the Advertisement label",
       type: "boolean",
-      description: "When off, the site adds a small Advertisement label above the image.",
+      description: "When on, the site does not add the small Advertisement label above the image.",
       initialValue: false,
       hidden: ({ document }) => isCodeAd(document),
     }),

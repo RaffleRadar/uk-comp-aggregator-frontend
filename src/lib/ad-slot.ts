@@ -44,6 +44,13 @@ export function adsForPage(ads: readonly Ad[], renderedAtMs: number): Ad[] {
     .map((ad) => ({ ...ad, name: "" }));
 }
 
-export function pickAd(ads: readonly Ad[], nowMs: number): Ad | null {
-  return ads.find((ad) => isAdLive(ad, nowMs)) ?? null;
+export function liveAds(ads: readonly Ad[], nowMs: number): Ad[] {
+  return ads.filter((ad) => isAdLive(ad, nowMs));
+}
+
+export function pickAd(ads: readonly Ad[], nowMs: number, roll = 0): Ad | null {
+  const live = liveAds(ads, nowMs);
+  if (live.length === 0) return null;
+  const index = Math.floor(roll * live.length);
+  return live[Math.min(Math.max(index, 0), live.length - 1)];
 }
