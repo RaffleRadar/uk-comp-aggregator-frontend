@@ -37,11 +37,13 @@ export const siteContent = defineType(
       }),
       defineField({
         name: "heroSubheading",
-        title: "Sentence below the headline",
+        title: "Paragraph below the headline",
+        description:
+          "Shown in full on desktop and under Read more on phones. {trackedCount} is filled in with the number of draws tracked, for example 53,000+.",
         type: "text",
-        rows: 2,
+        rows: 5,
         group: "hero",
-        validation: (rule) => rule.max(120),
+        validation: (rule) => rule.max(400),
       }),
       defineField({
         name: "heroEyebrowMobile",
@@ -53,6 +55,8 @@ export const siteContent = defineType(
       defineField({
         name: "heroSubheadingMobile",
         title: "Hero subheading (mobile)",
+        description:
+          "Short line shown on phones above Read more. {trackedCount} works here too.",
         type: "text",
         rows: 3,
         group: "hero",

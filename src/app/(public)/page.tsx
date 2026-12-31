@@ -8,7 +8,7 @@ import {
 } from "@/components/competitions/competition-grid";
 import { SaveSearchButton } from "@/components/competitions/save-search-button";
 import { CompetitionSection } from "@/components/home/competition-section";
-import { Hero, type HeroStats } from "@/components/home/hero";
+import { Hero } from "@/components/home/hero";
 import { LiveRadarStrip } from "@/components/home/live-radar-strip";
 import { QuickActions } from "@/components/home/quick-actions";
 import { FilterBar } from "@/components/layout/filter-bar";
@@ -17,11 +17,11 @@ import {
   getCompetitions,
   getCompetitionsTotal,
   getMostUndersold,
-  getOperators,
   getRecentlyEnded,
   getStats,
   getTopOpportunities,
 } from "@/lib/api";
+import { formatDrawsTracked } from "@/lib/live-figures";
 import { getLiveRadar } from "@/lib/live-radar";
 import { buildOpenGraph, buildTwitter } from "@/lib/og";
 import { withActiveSeasonalFilter } from "@/lib/seasonal";
@@ -29,23 +29,20 @@ import { getSiteContent as getSanitySiteContent } from "@/sanity/queries";
 import type { Competition } from "@/types/competition";
 
 const ogTitle = "RaffleRadar | UK Competitions & Prize Draw Finder";
-const ogDescription = "Compare live UK prize draws by real odds and real value. No noise, just the numbers.";
 
-export const metadata: Metadata = {
-  title: ogTitle,
-  description:
-    "Compare live UK prize draws by real odds and real value. See which competitions are undersold, which are closing soon, and which offer the best value for money.",
-  alternates: { canonical: "/" },
-  openGraph: buildOpenGraph({
+export async function generateMetadata(): Promise<Metadata> {
+  const stats = await getStats().catch(() => null);
+  const tracked = formatDrawsTracked(stats?.competitionsTrackedCount ?? 0);
+  const description = `Compare ${tracked} tracked UK prize draws from vetted operators by Real Odds and Value Ratio. See what is undersold, closing soon and best value.`;
+
+  return {
     title: ogTitle,
-    description: ogDescription,
-    path: "/",
-  }),
-  twitter: buildTwitter({
-    title: ogTitle,
-    description: ogDescription,
-  }),
-};
+    description,
+    alternates: { canonical: "/" },
+    openGraph: buildOpenGraph({ title: ogTitle, description, path: "/" }),
+    twitter: buildTwitter({ title: ogTitle, description }),
+  };
+}
 
 type HomePageSearchParams = {
   category?: string;
@@ -167,12 +164,7 @@ export default async function Page({
   let bestValue: Competition[] = [];
   let endingToday: Competition[] = [];
   let siteContent = null;
-  let stats: HeroStats = {
-    competitionsCount: 0,
-    competitionsTrackedCount: 0,
-    operatorsCount: 0,
-    lastUpdatedAt: null,
-  };
+  let drawsTracked = 0;
 
   try {
     const [
@@ -184,7 +176,6 @@ export default async function Page({
       bestValueResult,
       endingTodayResult,
       statsResult,
-      operatorsResult,
       siteContentResult,
     ] = await Promise.all([
       getTopOpportunities({
@@ -238,7 +229,6 @@ export default async function Page({
         limit: 4,
       }),
       getStats(),
-      getOperators(),
       getSanitySiteContent(),
     ]);
 
@@ -250,12 +240,7 @@ export default async function Page({
     bestValue = bestValueResult as Competition[];
     endingToday = endingTodayResult as Competition[];
     siteContent = siteContentResult;
-    stats = {
-      ...statsResult,
-      operatorsCount: operatorsResult.filter(
-        (operator) => (operator.activeCompetitionsCount ?? 0) > 0,
-      ).length,
-    };
+    drawsTracked = statsResult.competitionsTrackedCount;
   } catch {
     topOpportunities = [];
     freeCompetitions = [];
@@ -291,7 +276,7 @@ export default async function Page({
       <Suspense fallback={null}>
         <FilterBar />
       </Suspense>
-      <Hero stats={stats} copy={heroCopy} />
+      <Hero drawsTracked={drawsTracked} copy={heroCopy} />
       {liveRadar ? <LiveRadarStrip radar={liveRadar} /> : null}
       <QuickActions
         title={siteContent?.quickActionsTitle?.trim() || "What are you looking for?"}

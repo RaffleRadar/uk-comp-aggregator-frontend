@@ -12,6 +12,15 @@ const FALLBACK: LiveFigures = {
   cheapestTicket: "a few pence",
 };
 
+export function formatDrawsTracked(count: number): string {
+  if (!Number.isFinite(count) || count < 1000) return "thousands of";
+  return `${(Math.floor(count / 1000) * 1000).toLocaleString("en-GB")}+`;
+}
+
+export function applyDrawsTracked(text: string, count: number): string {
+  return text.replace(/\{trackedCount\}/g, formatDrawsTracked(count));
+}
+
 function formatTicketPrice(value: number | string | null | undefined): string {
   const parsed =
     typeof value === "number" ? value : Number.parseFloat(String(value ?? ""));
