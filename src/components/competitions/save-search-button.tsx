@@ -440,7 +440,7 @@ export function SaveSearchButton() {
             )}
           </Button>
           <p className="text-center text-xs text-rr-secondary sm:hidden">
-            Free alerts when new matching competitions appear.
+            Free alerts when new competitions appear.
           </p>
         </div>
 
