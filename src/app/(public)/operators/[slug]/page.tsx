@@ -318,7 +318,6 @@ export default async function OperatorPage({
         companyNumber={profile?.companiesHouseNumber ?? null}
         foundedYear={profile?.foundedYear ?? null}
         sameAs={socialUrls}
-        ratingValue={profile?.trustpilotScore ?? null}
       />
       <section className="bg-gradient-to-b from-rr-surface to-rr-bg">
         <div className="container py-8 md:py-14">

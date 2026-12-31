@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { sanityClient } from "@/sanity/client";
 import { SITE_SETTINGS } from "@/sanity/queries";
+import { resolveSocialLinks, type SocialSettings } from "@/sanity/social-links";
 import { ScrollTopLink } from "@/components/ui/scroll-top-link";
 import { FooterNewsletter } from "@/components/layout/footer-newsletter";
 import { FooterSocialLinks } from "@/components/layout/footer-social-links";
@@ -15,18 +16,13 @@ type FooterColumn = {
   links?: FooterLink[] | null;
 };
 
-type SiteSettingsData = {
+type SiteSettingsData = SocialSettings & {
   footerColumns?: FooterColumn[] | null;
   footerLinks?: FooterLink[] | null;
   footerCopyright?: string | null;
   footerDisclaimer?: string | null;
   footerTagline?: string | null;
-  facebookUrl?: string | null;
-  instagramUrl?: string | null;
 };
-
-const DEFAULT_FACEBOOK_URL = "https://www.facebook.com/raffleradar";
-const DEFAULT_INSTAGRAM_URL = "https://www.instagram.com/raffleradar.co.uk/";
 
 function isExternalHref(href: string) {
   return href.startsWith("http://") || href.startsWith("https://");
@@ -59,8 +55,7 @@ export async function Footer({ compact = false }: { compact?: boolean } = {}) {
       : [];
 
   const columns = footerColumns.length ? footerColumns : fallbackColumns;
-  const facebookUrl = settings?.facebookUrl?.trim() || DEFAULT_FACEBOOK_URL;
-  const instagramUrl = settings?.instagramUrl?.trim() || DEFAULT_INSTAGRAM_URL;
+  const { facebookUrl, instagramUrl } = resolveSocialLinks(settings);
   const currentYear = new Date().getFullYear();
   const footerCopyright =
     settings?.footerCopyright?.trim() || `© ${currentYear} RaffleRadar. All rights reserved.`;

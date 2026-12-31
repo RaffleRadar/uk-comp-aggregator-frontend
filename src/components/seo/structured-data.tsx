@@ -1,13 +1,23 @@
-import { CANONICAL_ORIGIN } from "@/lib/site";
+import { getStats } from "@/lib/api";
+import { formatDrawsTracked } from "@/lib/live-figures";
 import type { FaqEntry } from "@/lib/portable-text-faq";
+import { CANONICAL_ORIGIN } from "@/lib/site";
+import { getSocialLinks } from "@/sanity/social-links";
 
-export function OrganizationJsonLd() {
+export async function OrganizationJsonLd() {
+  const [stats, { facebookUrl, instagramUrl }] = await Promise.all([
+    getStats().catch(() => null),
+    getSocialLinks(),
+  ]);
+  const tracked = formatDrawsTracked(stats?.competitionsTrackedCount ?? 0);
   const data = {
     "@context": "https://schema.org",
     "@type": "Organization",
     name: "RaffleRadar",
     url: CANONICAL_ORIGIN,
     logo: `${CANONICAL_ORIGIN}/logo-light.svg`,
+    description: `Compares ${tracked} tracked UK prize draws from vetted operators by Real Odds and Value Ratio.`,
+    sameAs: [facebookUrl, instagramUrl],
   };
 
   return (
@@ -27,7 +37,6 @@ export function OperatorJsonLd({
   companyNumber,
   foundedYear,
   sameAs,
-  ratingValue,
 }: {
   name: string;
   url: string | null;
@@ -37,7 +46,6 @@ export function OperatorJsonLd({
   companyNumber: string | null;
   foundedYear: number | null;
   sameAs: string[];
-  ratingValue: number | null;
 }) {
   const data: Record<string, unknown> = {
     "@context": "https://schema.org",
@@ -65,14 +73,6 @@ export function OperatorJsonLd({
   sameAsList.push(...sameAs);
   if (sameAsList.length) {
     data.sameAs = sameAsList;
-  }
-  if (ratingValue !== null && Number.isFinite(ratingValue)) {
-    data.aggregateRating = {
-      "@type": "AggregateRating",
-      ratingValue,
-      bestRating: 5,
-      ratingCount: 1,
-    };
   }
 
   return (
