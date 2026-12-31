@@ -42,8 +42,8 @@ const sections: {
   label: string;
   icon: typeof IconHeart;
 }[] = [
-  { id: "wishlist", label: "Wishlist", icon: IconHeart },
-  { id: "searches", label: "Saved searches", icon: IconSearch },
+  { id: "wishlist", label: "Favourites", icon: IconHeart },
+  { id: "searches", label: "Alerts", icon: IconSearch },
   { id: "scrapers", label: "Admin", icon: IconShieldLock },
   { id: "settings", label: "Settings", icon: IconSettings },
 ];
@@ -87,8 +87,8 @@ function toCompetition(item: CompetitionDetail): Competition {
 function WishlistPlaceholder() {
   return (
     <div className="rounded-2xl border border-rr-border bg-rr-surface p-6">
-      <h3 className="mb-2 text-base font-medium text-rr-primary">Wishlist</h3>
-      <p className="text-sm text-rr-secondary">Saved competitions will appear here.</p>
+      <h3 className="mb-2 text-base font-medium text-rr-primary">Favourites</h3>
+      <p className="text-sm text-rr-secondary">Your favourite competitions will appear here.</p>
     </div>
   );
 }
@@ -137,7 +137,7 @@ function WishlistSection() {
         }
       } catch (error) {
         if (!cancelled) {
-          setLoadError(getErrorMessage(error, "Failed to load wishlist."));
+          setLoadError(getErrorMessage(error, "Failed to load favourites."));
           setItems([]);
         }
       } finally {
@@ -164,7 +164,7 @@ function WishlistSection() {
     <section>
       {isSectionLoading ? (
         <div className="flex min-h-[220px] items-center justify-center">
-          <RadarLoader size="md" label="Loading wishlist" />
+          <RadarLoader size="md" label="Loading favourites" />
         </div>
       ) : loadError ? (
         <div

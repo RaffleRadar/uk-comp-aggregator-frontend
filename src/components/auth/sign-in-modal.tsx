@@ -81,7 +81,7 @@ export function SignInModal({ isOpen, onClose }: SignInModalProps) {
               className="mt-2 text-sm leading-6 text-rr-secondary"
             >
               Saving competitions needs an account. Sign in or create one to keep
-              your wishlist synced across the site.
+              your favourites synced across the site.
             </p>
           </div>
           <Button

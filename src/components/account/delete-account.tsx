@@ -59,7 +59,7 @@ export function DeleteAccount() {
     <section className={cardClass}>
       <h3 className={titleClass}>Delete account</h3>
       <p className={subtitleClass}>
-        Account will be closed. Saved competitions will be removed. Comments stay and will show as
+        Account will be closed. Favourites and alerts will be removed. Comments stay and will show as
         &quot;Deleted user&quot;. This cannot be undone.
       </p>
 

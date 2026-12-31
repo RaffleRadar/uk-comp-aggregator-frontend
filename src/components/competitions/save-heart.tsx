@@ -25,8 +25,8 @@ export function SaveHeart({
   const saved = isAuthenticated && isSaved(competitionId);
   const label = isAuthenticated
     ? saved
-      ? "Remove from wishlist"
-      : "Save to wishlist"
+      ? "Remove from favourites"
+      : "Save to favourites"
     : "Sign in to save competition";
 
   async function handleClick(event: React.MouseEvent<HTMLButtonElement>) {

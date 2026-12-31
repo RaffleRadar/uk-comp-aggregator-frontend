@@ -32,18 +32,18 @@ export function SavedSearchUnsubscribeCard({
       backHref="/profile"
       backLabel="Go to account"
       copy={{
-        badge: "Saved Search Alerts",
-        idle: "Turn off these alerts",
+        badge: "Alerts",
+        idle: "Turn off this alert",
         pending: "Turning off...",
-        title: "Turn off alerts for this saved search",
+        title: "Turn off this alert",
         description:
-          "Click below to stop email alerts for this one saved search. Your other saved searches will stay exactly as they are.",
-        successTitle: "Alerts are off for this search",
+          "Click below to stop emails for this one alert. Your other alerts will stay exactly as they are.",
+        successTitle: "This alert is off",
         successMessage:
-          "Email alerts are now off for this saved search. You can turn them back on at any time from your account.",
+          "You will no longer receive emails for this alert. You can turn it back on at any time from your account.",
         missingTitle: "Missing unsubscribe link",
         missingMessage:
-          "This alert unsubscribe link is incomplete. Please use the latest link from one of your saved search emails.",
+          "This alert unsubscribe link is incomplete. Please use the latest link from one of your alert emails.",
         errorMessage:
           "We could not reach the server right now. Please try again in a moment.",
         buttonVariant: "secondary",

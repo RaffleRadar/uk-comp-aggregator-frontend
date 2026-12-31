@@ -342,7 +342,7 @@ export function SaveSearchButton() {
         if (response.status === 409) {
           setFeedback({
             type: "info",
-            message: body?.message?.trim() || "You have already saved this search",
+            message: "You already have an alert for this search.",
           });
           return;
         }
@@ -350,8 +350,8 @@ export function SaveSearchButton() {
         const message =
           body?.message?.trim() ||
           (response.status === 400
-            ? "This search needs at least one real filter before it can be saved."
-            : "We could not save this search. Please try again.");
+            ? "This search needs at least one real filter before you can set an alert."
+            : "We could not set up this alert. Please try again.");
 
         setFeedback({
           type: "error",
@@ -376,14 +376,14 @@ export function SaveSearchButton() {
 
       setFeedback({
         type: "success",
-        message: `Saved as "${savedName}". We'll email you when something new matches.`,
+        message: `Alert saved as "${savedName}". We'll email you when something new matches.`,
         hint:
-          "Alerts match the competition title, so if a make or model appears with different wording it is worth saving a search for each version.",
+          "Alerts match the competition title, so if a make or model appears with different wording it is worth setting an alert for each version.",
       });
     } catch {
       setFeedback({
         type: "error",
-        message: "We could not save this search. Please try again.",
+        message: "We could not set up this alert. Please try again.",
       });
     } finally {
       setIsSubmitting(false);

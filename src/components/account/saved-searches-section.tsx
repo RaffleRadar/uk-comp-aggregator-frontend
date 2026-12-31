@@ -240,7 +240,7 @@ export function SavedSearchesSection() {
       } catch (error) {
         if (!cancelled) {
           setItems([]);
-          setLoadError(getErrorMessage(error, "Failed to load saved searches."));
+          setLoadError(getErrorMessage(error, "Failed to load alerts."));
         }
       } finally {
         if (!cancelled) {
@@ -308,7 +308,7 @@ export function SavedSearchesSection() {
     }
 
     const confirmed = window.confirm(
-      "Delete this saved search? This cannot be undone.",
+      "Delete this alert? This cannot be undone.",
     );
 
     if (!confirmed) {
@@ -331,7 +331,7 @@ export function SavedSearchesSection() {
       itemsRef.current = nextItems;
       setItems(nextItems);
     } catch {
-      setActionError("We could not delete this saved search right now. Please try again.");
+      setActionError("We could not delete this alert right now. Please try again.");
     } finally {
       deletingIdsRef.current.delete(id);
       setDeletingIds(new Set(deletingIdsRef.current));
@@ -341,8 +341,8 @@ export function SavedSearchesSection() {
   if (isLoading) {
     return (
       <section className={cardClass}>
-        <h3 className={titleClass}>Saved searches</h3>
-        <p className={subtitleClass}>Loading your saved searches...</p>
+        <h3 className={titleClass}>Alerts</h3>
+        <p className={subtitleClass}>Loading your alerts...</p>
       </section>
     );
   }
@@ -350,7 +350,7 @@ export function SavedSearchesSection() {
   if (loadError) {
     return (
       <section className={cardClass}>
-        <h3 className={titleClass}>Saved searches</h3>
+        <h3 className={titleClass}>Alerts</h3>
         <div
           role="alert"
           className="mt-4 rounded-xl border border-red-300 bg-red-50 px-4 py-2.5 text-sm text-red-700 dark:border-red-500/40 dark:bg-red-500/10 dark:text-red-300"
@@ -364,9 +364,9 @@ export function SavedSearchesSection() {
   if (rows.length === 0) {
     return (
       <section className={cardClass}>
-        <h3 className={titleClass}>Saved searches</h3>
+        <h3 className={titleClass}>Alerts</h3>
         <p className={subtitleClass}>
-          Save a search from the competitions page and we will email you when
+          Set up an alert from the competitions page and we will email you when
           something new matches it.
         </p>
         <div className="mt-4">
@@ -383,7 +383,7 @@ export function SavedSearchesSection() {
 
   return (
     <section className={cardClass}>
-      <h3 className={titleClass}>Saved searches</h3>
+      <h3 className={titleClass}>Alerts</h3>
       <p className={subtitleClass}>
         Manage the searches that can send you a daily alert digest.
       </p>

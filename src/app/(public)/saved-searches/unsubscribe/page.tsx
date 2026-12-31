@@ -1,8 +1,8 @@
 import { SavedSearchUnsubscribeCard } from "@/components/saved-searches/saved-search-unsubscribe-card";
 
 export const metadata = {
-  title: "Turn Off Saved Search Alerts",
-  description: "Turn off alerts for one saved search.",
+  title: "Turn Off This Alert",
+  description: "Turn off one RaffleRadar email alert.",
 };
 
 type SavedSearchUnsubscribePageSearchParams = {
