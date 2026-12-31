@@ -6,6 +6,7 @@ import { IconBellRinging } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
 import { SignInModal } from "@/components/auth/sign-in-modal";
 import { useAuth } from "@/contexts/auth-context";
+import { pushEvent } from "@/lib/analytics";
 import { protectedFetch } from "@/lib/protected-fetch";
 import { getCategoryGroupLabel, getCategoryLabel } from "@/lib/category-labels";
 import { cn } from "@/lib/cn";
@@ -359,6 +360,8 @@ export function SaveSearchButton() {
         });
         return;
       }
+
+      pushEvent("alert_saved");
 
       const savedSearch = body as SavedSearchResponse | null;
       const savedName = savedSearch?.name?.trim() || "this search";
